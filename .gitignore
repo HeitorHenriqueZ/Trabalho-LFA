@@ -1,0 +1,12 @@
+# Binarios compilados
+*.exe
+*.out
+*.o
+*.obj
+lfa
+
+# Arquivos temporarios de IDE / Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

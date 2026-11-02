@@ -1,0 +1,6 @@
+a
+ab
+aab
+bba
+b
+abab
