@@ -1,0 +1,10 @@
+1) Converter AFN múltiplos estados para AFN-Lambda
+2) Converter AFN-lambda para AFN
+3) Converter AFN para AFD
+4) Minimizar AFD
+5) Teste de palavras (terminal ou arquivo txt)
+6) Realizar união de autômatos (AFD-2)
+7) Realizar interseção de AF (AFD=2)
+8) Realizar subtração AF (AFD-2)
+9) Realizar complemento de AF (AFD-1)
+10) Exportar AFs
