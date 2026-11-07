@@ -27,13 +27,26 @@ int carregar_automatos_arquivo(const char *caminho, ArquivoAutomatos *dados) {
      *   "automato 2": { ... } // opcional
      * }
      *
+     * Esse e o formato EXATO do quadro (foto em docs/formato_entrada_quadro.jpeg,
+     * transcrita em docs/formato_entrada_quadro.txt): um unico objeto `{ }` com
+     * "automato 1" e, opcionalmente, "automato 2"; conjuntos entre `{ }`;
+     * transicoes como lista `[ ]` de triplas ["origem", "destino", "simbolo"];
+     * lambda escrito como "&".
+     *
      * DICAS IMPORTANTES PARA O PARSER:
      *   1. Nao dependa da ordem das chaves ("alfabeto", "estados", etc.).
-     *   2. Aceite tanto hifen quanto underline nas chaves:
-     *      - "estados-finais" ou "estados_finais"
-     *      - "estados-iniciais" ou "estados_iniciais"
-     *   3. Aceite listas delimitadas tanto por `{ ... }` (como no quadro)
-     *      quanto por `[ ... ]` (JSON padrao).
+     *   2. O arquivo do professor pode vir com pequenas variacoes do quadro. Compare
+     *      as chaves IGNORANDO espaco, hifen, underline e maiusculas, assim todas
+     *      estas formas sao aceitas:
+     *      - "automato 1" / "automato1" / "Automato 1"
+     *      - "estados-finais" / "estados finais" / "estados_finais"
+     *      - "estados-iniciais" / "estados iniciais" / "estados_iniciais"
+     *   3. Aceite listas delimitadas tanto por `{ ... }` quanto por `[ ... ]`,
+     *      inclusive na lista de transicoes.
+     *   3b. Seja tolerante com: `:` faltando depois da chave (no quadro, "transicoes"
+     *      esta sem `:`), virgula sobrando antes de `]`/`}`, e "automato 2" escrito
+     *      como um segundo objeto separado (`{ "automato 1": {...} }, { "automato 2": {...} }`).
+     *      O arquivo `exemplos/exemplo_variacoes_formato.txt` junta essas variacoes.
      *   4. Use as funcoes prontas de `automato_utils.c`:
      *      - inicializar_automato(&dados->automato1);
      *      - adicionar_simbolo(&dados->automato1, "a");
@@ -54,7 +67,9 @@ int carregar_automatos_arquivo(const char *caminho, ArquivoAutomatos *dados) {
      *      achar cada chave e extrair as strings entre aspas ate fechar `}` ou `]`.
      *
      * COMO TESTAR SOZINHO: opcao [11] com `exemplos/exemplo_quadro.txt`, depois [17]
-     * para visualizar. Teste tambem `exemplos/exemplo_2_afds.txt` (tem automato 2).
+     * para visualizar. Teste tambem `exemplos/exemplo_2_afds.txt` (tem automato 2),
+     * `docs/formato_entrada_quadro.txt` e `exemplos/exemplo_variacoes_formato.txt`
+     * (este ultimo deve carregar o automato 1 com q0..q2 e o automato 2 com p0, p1).
      */
     (void)dados;
     printf("[TODO - Parte 1] Implementar leitura do arquivo: %s\n", caminho);
@@ -64,7 +79,8 @@ int carregar_automatos_arquivo(const char *caminho, ArquivoAutomatos *dados) {
 int exportar_automato_arquivo(const char *caminho, const Automato *af, const char *nome_automato) {
     /* TODO (Parte 1 - Funcionalidade 10):
      * Abrir `caminho` com `fopen(caminho, "w")` e escrever o automato `af`
-     * exatamente no formato do quadro:
+     * exatamente no formato do quadro (mesmas chaves de docs/formato_entrada_quadro.txt,
+     * sem as variacoes que o parser tolera):
      *
      * {
      *   "automato 1": {

@@ -66,6 +66,7 @@ Trabalho-LFA/
  │    ├── exemplo_quadro.txt             # Exemplo exato passado pelo professor no quadro
  │    ├── exemplo_multiplos_iniciais.txt # Exemplo com 2 estados iniciais para testar Parte 2
  │    ├── exemplo_2_afds.txt             # Dois AFDs prontos para testar Parte 4
+ │    ├── exemplo_variacoes_formato.txt  # Variações de escrita do formato (testar a tolerância do parser)
  │    └── palavras_teste.txt             # Lista de palavras para testar o Item 5B
  ├── docs/                         # Fotos do quadro com a especificação
  └── Makefile
