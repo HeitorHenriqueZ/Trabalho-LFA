@@ -238,7 +238,7 @@ void imprimir_automato_terminal(const Automato *af, const char *titulo) {
         }
         for (int v = 0; v < af->qtd_estados; v++) {
             if (af->transicoes_lambda[u][v]) {
-                printf("  [\"%s\", \"%s\", \"%s\"] (lambda)\n",
+                printf("  [\"%s\", \"%s\", \"%s\"]\n",
                        af->estados[u], af->estados[v], SIMBOLO_LAMBDA);
             }
         }

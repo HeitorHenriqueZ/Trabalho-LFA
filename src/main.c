@@ -5,6 +5,124 @@
  * ============================================================================ */
 
 #include "automato.h"
+#include <ctype.h>
+#include <dirent.h>
+
+/* ============================================================================
+ * ESCOLHA DO ARQUIVO DE ENTRADA (opcao 11)
+ * ============================================================================
+ * Lista os arquivos de automato encontrados em exemplos/, docs/ e na pasta
+ * atual (onde ficam os arquivos exportados pela opcao 10) para o usuario
+ * escolher pelo numero, sem precisar digitar o caminho. */
+
+#define MAX_ARQUIVOS_LISTA 64
+#define TAM_CAMINHO_LISTA  300
+
+static int tem_extensao_de_entrada(const char *nome) {
+    const char *ponto = strrchr(nome, '.');
+    if (ponto == NULL) return 0;
+    char ext[8];
+    size_t k = 0;
+    for (const char *p = ponto + 1; *p && k < sizeof(ext) - 1; p++) {
+        ext[k++] = (char)tolower((unsigned char)*p);
+    }
+    ext[k] = '\0';
+    return strcmp(ext, "txt") == 0 || strcmp(ext, "json") == 0;
+}
+
+/* Olha o comeco do arquivo para saber se ele tem um "automato 1"
+ * (assim arquivos como palavras_teste.txt nao aparecem na lista). */
+static int parece_arquivo_de_automato(const char *caminho) {
+    FILE *arq = fopen(caminho, "rb");
+    if (arq == NULL) return 0;
+    char buf[4096];
+    size_t lidos = fread(buf, 1, sizeof(buf) - 1, arq);
+    fclose(arq);
+    buf[lidos] = '\0';
+    return strstr(buf, "mato 1") != NULL || strstr(buf, "mato1") != NULL ||
+           strstr(buf, "mato\"") != NULL;
+}
+
+static int comparar_caminhos(const void *a, const void *b) {
+    return strcmp((const char *)a, (const char *)b);
+}
+
+static int listar_arquivos_de_automato(char lista[][TAM_CAMINHO_LISTA], int max) {
+    const char *pastas[] = { "exemplos", "docs", "." };
+    int total = 0;
+
+    for (size_t p = 0; p < sizeof(pastas) / sizeof(pastas[0]); p++) {
+        DIR *dir = opendir(pastas[p]);
+        if (dir == NULL) continue;
+
+        int inicio = total;
+        struct dirent *item;
+        while ((item = readdir(dir)) != NULL && total < max) {
+            if (!tem_extensao_de_entrada(item->d_name)) continue;
+            char caminho[TAM_CAMINHO_LISTA];
+            if (strcmp(pastas[p], ".") == 0) {
+                snprintf(caminho, sizeof(caminho), "%s", item->d_name);
+            } else {
+                snprintf(caminho, sizeof(caminho), "%s/%s", pastas[p], item->d_name);
+            }
+            if (strlen(caminho) >= 256) continue; /* nao caberia no `caminho` do main */
+            if (!parece_arquivo_de_automato(caminho)) continue;
+            strcpy(lista[total++], caminho);
+        }
+        closedir(dir);
+
+        /* Ordem alfabetica dentro de cada pasta (a numeracao fica sempre igual) */
+        qsort(lista + inicio, (size_t)(total - inicio), sizeof(lista[0]), comparar_caminhos);
+    }
+    return total;
+}
+
+/* Mostra a lista e grava em `caminho` (256 bytes) o arquivo escolhido.
+ * Retorna 1 se o usuario escolheu um arquivo, 0 se cancelou ou digitou errado. */
+static int escolher_arquivo_de_entrada(char caminho[256]) {
+    static char lista[MAX_ARQUIVOS_LISTA][TAM_CAMINHO_LISTA];
+    int qtd = listar_arquivos_de_automato(lista, MAX_ARQUIVOS_LISTA);
+
+    printf("\n--- ARQUIVOS DE AUTOMATO DISPONIVEIS ---\n");
+    if (qtd == 0) {
+        printf(" (nenhum encontrado em exemplos/, docs/ ou na pasta atual)\n");
+    }
+    for (int i = 0; i < qtd; i++) {
+        printf(" [%d] %s\n", i + 1, lista[i]);
+    }
+    printf(" [0] Digitar o caminho manualmente\n");
+    printf("Escolha o arquivo: ");
+
+    int escolha;
+    if (scanf("%d", &escolha) != 1) {
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {
+            /* descarta o que foi digitado */
+        }
+        printf("Opcao invalida!\n");
+        return 0;
+    }
+    if (escolha == 0) {
+        printf("Digite o caminho do arquivo de entrada: ");
+        return scanf("%255s", caminho) == 1;
+    }
+    if (escolha < 1 || escolha > qtd) {
+        printf("Opcao invalida!\n");
+        return 0;
+    }
+    strcpy(caminho, lista[escolha - 1]);
+    printf("Carregando \"%s\"...\n", caminho);
+    return 1;
+}
+
+static void limpar_tela(void) {
+    fflush(stdout);
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
 /* Garante que o automato passado para as opcoes 4, 6, 7, 8 e 9 seja um AFD,
  * aplicando o pipeline (1 -> 2 -> 3) quando necessario.
@@ -80,6 +198,8 @@ int main(int argc, char *argv[]) {
             printf("Encerrando programa...\n");
             break;
         }
+
+        limpar_tela();
 
         switch (opcao) {
             case 1:
@@ -175,9 +295,8 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 11:
-                printf("Digite o caminho do arquivo de entrada (ex: exemplos/exemplo_quadro.txt): ");
-                scanf("%255s", caminho);
-                if (carregar_automatos_arquivo(caminho, &dados)) {
+                if (escolher_arquivo_de_entrada(caminho) &&
+                    carregar_automatos_arquivo(caminho, &dados)) {
                     ultimo_resultado = dados.automato1;
                     printf("Arquivo carregado com sucesso!\n");
                 }

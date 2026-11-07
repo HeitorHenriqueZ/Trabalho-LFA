@@ -1,6 +1,6 @@
 # TODO — Trabalho de LFA
 
-**Resumo:** das 10 funcionalidades, nenhuma está concluída. O item 5A está parcial: falta só a simulação da palavra. O projeto compila sem warnings e o menu abre, mas as funções ainda são stubs: imprimem `[TODO]` e devolvem o autômato de entrada sem alteração.
+**Resumo:** das 10 funcionalidades, só o item 10 (exportar) está concluído, junto com o parser do arquivo de entrada (Parte 1). O item 5A está parcial: falta só a simulação da palavra. O projeto compila sem warnings e o menu abre, mas as funções ainda são stubs: imprimem `[TODO]` e devolvem o autômato de entrada sem alteração.
 
 ## Status das funcionalidades
 
@@ -16,7 +16,7 @@
 | 7 | Interseção | Não feito | Devolve o autômato 1 | [parte4:65](src/parte4_operacoes.c#L65) |
 | 8 | Subtração | Não feito | Devolve o autômato 1 | [parte4:74](src/parte4_operacoes.c#L74) |
 | 9 | Complemento | Não feito | Devolve o autômato sem inverter os finais | [parte4:83](src/parte4_operacoes.c#L83) |
-| 10 | Exportar AFs | Não feito | Nenhum arquivo é criado | [parte1:64](src/parte1_io_teste.c#L64) |
+| 10 | Exportar AFs | **Feito** | Grava no formato do quadro e o arquivo é lido de volta pela opção 11 | [parte1:536](src/parte1_io_teste.c#L536) |
 
 ---
 
@@ -28,12 +28,12 @@ Marque `[x]` quando o teste indicado passar. Os números entre colchetes são op
 
 Arquivo: [`src/parte1_io_teste.c`](src/parte1_io_teste.c)
 
-- [ ] **Parser do arquivo de entrada** — `carregar_automatos_arquivo` ([linha 13](src/parte1_io_teste.c#L13))
+- [x] **Parser do arquivo de entrada** — `carregar_automatos_arquivo` ([linha 430](src/parte1_io_teste.c#L430))
   - Não faz parte dos 10 itens, mas sem ele nenhum autômato pode ser carregado de arquivo.
   - Teste: `[11]` com `exemplos/exemplo_quadro.txt` → `[17]`. Repetir com `exemplos/exemplo_2_afds.txt`, que tem `automato 2`.
   - O formato oficial é o do quadro ([foto](docs/formato_entrada_quadro.jpeg), [transcrição](docs/formato_entrada_quadro.txt)). O arquivo do professor pode vir com pequenas variações, então o parser deve compará-las ignorando espaço, hífen, underline e maiúsculas, aceitar `{}` ou `[]` e tolerar `:` faltando e vírgula sobrando.
   - Teste das variações: `[11]` com `exemplos/exemplo_variacoes_formato.txt` → `[17]`. Esperado: automato 1 com q0, q1, q2 e automato 2 com p0, p1.
-- [ ] **Item 10: Exportar AFs** — `exportar_automato_arquivo` ([linha 64](src/parte1_io_teste.c#L64))
+- [x] **Item 10: Exportar AFs** — `exportar_automato_arquivo` ([linha 536](src/parte1_io_teste.c#L536))
   - Teste: `[13]` → `[10]` → `[11]` no arquivo exportado → `[17]`. Tem que ficar igual ao original, inclusive a transição `&`.
 
 ### Parte 2 — Lambda e teste de palavras
