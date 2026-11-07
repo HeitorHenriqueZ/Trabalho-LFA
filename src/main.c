@@ -294,13 +294,26 @@ int main(int argc, char *argv[]) {
                 char titulo[TAM_HISTORICO + 32];
                 snprintf(titulo, sizeof(titulo), "AUTOMATO ATUAL - %s", historico_resultado);
                 imprimir_automato_terminal(&ultimo_resultado, titulo);
-                printf("Testar palavras por: [1] Terminal  [2] Arquivo .txt: ");
-                if (scanf("%d", &modo) == 1 && modo == 2) {
+                /* Pergunta de novo ate o usuario digitar 1, 2 ou 0 */
+                while (1) {
+                    printf("Testar palavras por: [1] Terminal  [2] Arquivo .txt  [0] Voltar: ");
+                    if (scanf("%d", &modo) == 1 && modo >= 0 && modo <= 2) break;
+                    int c;
+                    while ((c = getchar()) != '\n' && c != EOF) {
+                        /* descarta o que foi digitado (ex: uma letra) */
+                    }
+                    if (c == EOF) {
+                        modo = 0; /* a entrada acabou: volta ao menu */
+                        break;
+                    }
+                    printf("Opcao invalida! Digite 1, 2 ou 0.\n");
+                }
+                if (modo == 1) {
+                    testar_palavras_terminal(&ultimo_resultado);
+                } else if (modo == 2) {
                     if (escolher_arquivo(caminho, ARQ_PALAVRAS)) {
                         testar_palavras_arquivo(&ultimo_resultado, caminho);
                     }
-                } else {
-                    testar_palavras_terminal(&ultimo_resultado);
                 }
                 break;
             }

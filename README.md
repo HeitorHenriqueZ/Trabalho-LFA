@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | **Parte 1** — entrada e exportação | Leitura do arquivo + item 10 | ✅ Pronta |
 | **Parte 2** — lambda e palavras | Itens 1, 2 e 5 | ✅ Pronta |
-| **Parte 3** — AFD e minimização | Itens 3 e 4 | ⏳ A fazer |
+| **Parte 3** — AFD e minimização | Itens 3 e 4 | ✅ Pronta |
 | **Parte 4** — operações | Itens 6, 7, 8 e 9 | ⏳ A fazer |
 
 O detalhe de cada item, os testes com resultado esperado e os pontos de atenção estão no [`TODO.md`](TODO.md).
@@ -81,7 +81,7 @@ Na subtração, a ordem importa: o programa sempre calcula **automato 1 − auto
 | Opções | O que fazem |
 | :--- | :--- |
 | `[1]` a `[4]` | Conversões e minimização. **O resultado substitui o automato 1**, então dá para encadear: `[2]` → `[3]` → `[4]`. |
-| `[5]` | Testa palavras no **último resultado**. Antes, mostra qual autômato será usado e de onde ele veio. |
+| `[5]` | Testa palavras no **último resultado**. Antes, mostra qual autômato será usado e de onde ele veio. Depois pergunta o modo: `[1]` terminal, `[2]` arquivo ou `[0]` voltar ao menu. |
 | `[6]` a `[9]` | Operações entre AFDs. O resultado vira o último resultado, mas **não** substitui o automato 1. |
 | `[10]` | Exporta o último resultado para um arquivo. |
 | `[11]` | Carrega um arquivo de autômato. |
@@ -96,6 +96,7 @@ Detalhes que ajudam no uso:
 - **Histórico:** o título do `[5]` mostra a origem do autômato e as operações já aplicadas. Exemplo: `AUTOMATO ATUAL - exemplos/exemplo_quadro.txt > [2] AFN-Lambda p/ AFN`.
 - **Tela limpa:** a tela é limpa depois de cada opção escolhida no menu.
 - **Sair do teste pelo terminal:** digite `sair`.
+- **Respostas inválidas:** na pergunta do modo do `[5]`, uma letra ou um número fora das opções faz o programa perguntar de novo. Nas listas de arquivos, um número inválido volta ao menu. No menu principal, digite só números: uma letra fecha o programa.
 
 ### Exemplo de uso
 
@@ -163,7 +164,7 @@ O projeto foi dividido em **4 arquivos `.c` independentes**, um por integrante, 
 | :--- | :--- | :--- | :--- |
 | **Parte 1** ✅ | [`parte1_io_teste.c`](src/parte1_io_teste.c) | Leitura do arquivo de entrada<br>**Item 10:** exportar | `[11]` → escolher um exemplo → `[17]`<br>Exportar: `[13]` → `[10]` → `[11]` no arquivo exportado → tem que ficar igual |
 | **Parte 2** ✅ | [`parte2_afn_lambda.c`](src/parte2_afn_lambda.c) | **Item 1:** múltiplos iniciais → AFN-λ<br>**Item 2:** fecho-λ e AFN-λ → AFN<br>**Item 5:** testar palavras | Item 1: `[14]` → `[1]`<br>Item 2: `[13]` → `[2]`<br>Item 5: `[13]` → `[5]` → `[2]` → `palavras_quadro.txt` |
-| **Parte 3** ⏳ | [`parte3_afd_min.c`](src/parte3_afd_min.c) | **Item 3:** AFN → AFD<br>**Item 4:** minimizar AFD | Item 3: `[15]` (AFN sem λ) → `[3]`<br>Item 4: `[16]` (AFD não mínimo) → `[4]` |
+| **Parte 3** ✅ | [`parte3_afd_min.c`](src/parte3_afd_min.c) | **Item 3:** AFN → AFD<br>**Item 4:** minimizar AFD | Item 3: `[15]` (AFN sem λ) → `[3]`<br>Item 4: `[16]` (AFD não mínimo) → `[4]` |
 | **Parte 4** ⏳ | [`parte4_operacoes.c`](src/parte4_operacoes.c) | **Itens 6, 7 e 8:** união, interseção e subtração<br>**Item 9:** complemento | `[12]` (2 AFDs prontos) → `[6]`, `[7]`, `[8]` e `[9]` |
 
 > 💡 **Resultado esperado de cada teste:** está no [`TODO.md`](TODO.md), no bloco `COMO TESTAR SOZINHO` dentro de cada função que falta fazer e nos comentários de cada `carregar_exemplo_...` em [`src/automato_utils.c`](src/automato_utils.c).
@@ -243,15 +244,15 @@ Funções prontas para todas as partes:
 - `adicionar_transicao(&af, "Q0", "Q1", "a")` — cria uma transição normal, ou uma transição λ se o símbolo for `"&"`.
 - `contar_estados_iniciais(&af)` e `obter_unico_estado_inicial(&af)` — quantos iniciais existem e o índice do primeiro.
 - `eh_afd(&af)` — retorna 1 se o autômato já é um AFD (1 inicial, sem λ e no máximo 1 destino por símbolo).
-- `tornar_afd_total(&afd)` — completa o AFD com um estado de erro `"Q_ERRO"` quando falta alguma transição (Partes 3 e 4). Veja os pontos de atenção no [`TODO.md`](TODO.md).
+- `tornar_afd_total(&afd)` — completa o AFD com um estado de erro `"Q_ERRO"` quando falta alguma transição (usado na Parte 4). Veja os pontos de atenção no [`TODO.md`](TODO.md).
 - `unificar_alfabetos(&af1, &af2)` — deixa os dois autômatos com os mesmos símbolos nos mesmos índices, antes do produto cartesiano da Parte 4.
 - `imprimir_automato_terminal(&af, "TITULO")` — mostra o autômato no terminal.
 
 **Da Parte 2 ([`src/parte2_afn_lambda.c`](src/parte2_afn_lambda.c)):**
 - `calcular_fecho_lambda(&af, estado, fecho)` — preenche o fecho-λ de um estado.
-- `testar_palavra(&af, "ab")` — retorna 1 se a palavra é aceita. Útil para conferir os resultados das Partes 3 e 4.
+- `testar_palavra(&af, "ab")` — retorna 1 se a palavra é aceita. Útil para conferir os resultados da Parte 4.
 
-Nas funções que ainda faltam (Partes 3 e 4), há um **passo a passo comentado (`TODO`)** com a lógica de cada uma.
+Nas funções que ainda faltam (Parte 4), há um **passo a passo comentado (`TODO`)** com a lógica de cada uma.
 
 ---
 
@@ -268,7 +269,6 @@ Nas funções que ainda faltam (Partes 3 e 4), há um **passo a passo comentado 
    git pull
    ```
 3. **Criar a sua branch:**
-   * Parte 3: `git checkout -b feat/parte3-afd-min`
    * Parte 4: `git checkout -b feat/parte4-operacoes`
 4. **Programar só no seu arquivo `src/parteX_....c`**, compilar e testar pelo menu.
 5. **Subir as alterações:**
