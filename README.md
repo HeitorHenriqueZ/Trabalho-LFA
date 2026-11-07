@@ -1,82 +1,215 @@
 # Trabalho Prático de LFA — Manipulação e Operações em Autômatos Finitos
 
-> **Data de Entrega:** 19/11  
-> **Linguagem:** C Puro (**+2 pontos extras**)  
+> **Data de entrega:** 19/11  
+> **Linguagem:** C puro (**+2 pontos extras**)  
 > **Equipe:** 4 integrantes
 
 ---
 
-## 📋 As 10 Funcionalidades do Programa
+## 📌 Situação atual
 
-Conforme especificado em aula (fotos na pasta [`docs/`](docs/)), o sistema deve possuir as seguintes **10 funcionalidades**:
+| Parte | Itens | Situação |
+| :--- | :--- | :--- |
+| **Parte 1** — entrada e exportação | Leitura do arquivo + item 10 | ✅ Pronta |
+| **Parte 2** — lambda e palavras | Itens 1, 2 e 5 | ✅ Pronta |
+| **Parte 3** — AFD e minimização | Itens 3 e 4 | ⏳ A fazer |
+| **Parte 4** — operações | Itens 6, 7, 8 e 9 | ⏳ A fazer |
 
-1. **Converter AFN com múltiplos estados iniciais para AFN-$\lambda$**
-2. **Converter AFN-$\lambda$ para AFN** *(remoção de transições vazias via Fecho-$\lambda$)*
-3. **Converter AFN para AFD** *(Construção de Subconjuntos)*
-4. **Minimizar AFD** *(remoção de inalcançáveis + estados equivalentes)*
-5. **Testar palavras**
-   * **5A.** Por terminal
-   * **5B.** Por arquivo `.txt`
-6. **Realizar União de autômatos** *(2 AFDs: `automato 1` $\cup$ `automato 2`)*
-7. **Realizar Intersecção de autômatos** *(2 AFDs: `automato 1` $\cap$ `automato 2`)*
-8. **Realizar Subtração de autômatos** *(2 AFDs: `automato 1` $-$ `automato 2`)*
-9. **Realizar Complemento de autômato** *(1 AFD: $\overline{\text{automato 1}}$)*
-10. **Exportar AFs** *(salvar o autômato resultante no mesmo formato do arquivo de entrada)*
+O detalhe de cada item, os testes com resultado esperado e os pontos de atenção estão no [`TODO.md`](TODO.md).
+
+---
+
+## 📋 As 10 funcionalidades pedidas
+
+Conforme passado em aula (fotos na pasta [`docs/`](docs/)):
+
+1. **Converter AFN com múltiplos estados iniciais para AFN-λ**
+2. **Converter AFN-λ para AFN** *(remove as transições vazias usando o fecho-λ)*
+3. **Converter AFN para AFD** *(construção de subconjuntos)*
+4. **Minimizar AFD** *(remove estados inalcançáveis e junta estados equivalentes)*
+5. **Testar palavras** — **5A** pelo terminal e **5B** por arquivo `.txt`
+6. **União** de 2 AFDs *(automato 1 ∪ automato 2)*
+7. **Interseção** de 2 AFDs *(automato 1 ∩ automato 2)*
+8. **Subtração** de 2 AFDs *(automato 1 − automato 2)*
+9. **Complemento** de 1 AFD *(complemento do automato 1)*
+10. **Exportar AFs** *(salva o autômato no mesmo formato do arquivo de entrada)*
 
 <p align="center">
-  <img src="docs/requisitos_quadro.jpeg" width="45%" alt="Requisitos do Quadro" />
-  <img src="docs/formato_entrada_quadro.jpeg" width="45%" alt="Formato de Entrada do Quadro" />
+  <img src="docs/requisitos_quadro.jpeg" width="45%" alt="Requisitos do quadro" />
+  <img src="docs/formato_entrada_quadro.jpeg" width="45%" alt="Formato de entrada do quadro" />
 </p>
 
 ---
 
-## 👥 Divisão do Trabalho (4 Integrantes — Carga Equilibrada e Zero Conflito)
+## 🛠️ Como compilar e rodar
 
-Para que todo mundo consiga programar ao mesmo tempo **sem dar conflito de merge**, **sem precisar esperar o colega terminar** e com **carga de trabalho equilibrada**, o projeto foi dividido em **4 arquivos `.c` independentes** (um para cada integrante), todos baseados no mesmo cabeçalho [`include/automato.h`](include/automato.h):
+Você só precisa do `gcc`. Na pasta do projeto:
 
-| Parte | Arquivo para Editar | Funcionalidades | Como testar sem depender dos outros? |
-| :--- | :--- | :--- | :--- |
-| **Parte 1** | [`src/parte1_io_teste.c`](src/parte1_io_teste.c) | • Parser do arquivo de entrada (`automato 1` e `automato 2`)<br>• **Item 10:** Exportar autômato para arquivo | `[11]` lendo [`exemplo_quadro.txt`](exemplos/exemplo_quadro.txt) e [`exemplo_2_afds.txt`](exemplos/exemplo_2_afds.txt) → `[17]` para conferir.<br>Exportar: `[13]` → `[10]` → `[11]` no arquivo exportado → tem que ficar igual. |
-| **Parte 2** | [`src/parte2_afn_lambda.c`](src/parte2_afn_lambda.c) | • **Item 1:** Converter AFN (múltiplos iniciais) $\to$ AFN-$\lambda$<br>• **Item 2:** Calcular Fecho-$\lambda$ e converter AFN-$\lambda$ $\to$ AFN<br>• **Item 5:** Testar palavras (Terminal e `.txt`) usando Fecho-$\lambda$ | Item 1: `[14]` → `[1]`<br>Item 2: `[13]` → `[2]`<br>Item 5: `[13]` → `[5]` com [`palavras_teste.txt`](exemplos/palavras_teste.txt) |
-| **Parte 3** | [`src/parte3_afd_min.c`](src/parte3_afd_min.c) | • **Item 3:** Converter AFN $\to$ AFD (Construção de subconjuntos)<br>• **Item 4:** Minimizar AFD | Item 3: `[15]` (AFN sem λ) → `[3]`<br>Item 4: `[16]` (AFD não mínimo) → `[4]` |
-| **Parte 4** | [`src/parte4_operacoes.c`](src/parte4_operacoes.c) | • **Item 6:** União (2 AFDs)<br>• **Item 7:** Intersecção (2 AFDs)<br>• **Item 8:** Subtração (2 AFDs)<br>• **Item 9:** Complemento (1 AFD) | `[12]` (2 AFDs prontos) → `[6]`, `[7]`, `[8]` e `[9]` |
+```bash
+gcc -Wall -Wextra -std=c99 -Iinclude src/*.c -o lfa
+```
 
-> 💡 **Resultado esperado de cada teste:** está escrito no bloco `COMO TESTAR SOZINHO` dentro do TODO de cada função, e nos comentários de cada `carregar_exemplo_...` em [`src/automato_utils.c`](src/automato_utils.c). Assim cada um sabe se acertou sem precisar do código dos colegas.
+*(Ou rode `make`, se tiver o Make instalado.)* A compilação não deve mostrar nenhum warning.
 
-> ⚠️ **Regra de Ouro:** Cada integrante deve editar **apenas o seu próprio arquivo `src/parteX_....c`**. Ninguém deve alterar os nomes dos campos da `struct Automato` em [`include/automato.h`](include/automato.h) sem combinar antes com o grupo.
+Para executar:
 
-> ⚠️ **Pilha (memória):** cada `Automato` ocupa ~138 KB. **Não declare vários `Automato` locais** numa mesma função — use `static Automato x;` dentro da função (as dicas de cada TODO já mostram onde).
+```bash
+# Windows (PowerShell / CMD):
+.\lfa.exe
+
+# Linux / Git Bash:
+./lfa
+```
+
+> ⚠️ Use o **gcc** (no Windows, o MinGW). A lista de arquivos do menu usa `dirent.h`, que não existe no compilador do Visual Studio (MSVC).
 
 ---
 
-## 🗂️ Estrutura de Pastas do Repositório
+## 🖥️ Como usar o programa
+
+### Automato 1 e automato 2
+
+O programa guarda **até 2 autômatos** ao mesmo tempo, como pede o formato do quadro:
+
+- **automato 1** é o principal e obrigatório. As opções que trabalham com um só autômato (1, 2, 3, 4, 5, 9 e 10) usam ele.
+- **automato 2** é opcional e só serve como **segundo operando** da união (6), interseção (7) e subtração (8).
+
+Na subtração, a ordem importa: o programa sempre calcula **automato 1 − automato 2**.
+
+### O menu
+
+| Opções | O que fazem |
+| :--- | :--- |
+| `[1]` a `[4]` | Conversões e minimização. **O resultado substitui o automato 1**, então dá para encadear: `[2]` → `[3]` → `[4]`. |
+| `[5]` | Testa palavras no **último resultado**. Antes, mostra qual autômato será usado e de onde ele veio. |
+| `[6]` a `[9]` | Operações entre AFDs. O resultado vira o último resultado, mas **não** substitui o automato 1. |
+| `[10]` | Exporta o último resultado para um arquivo. |
+| `[11]` | Carrega um arquivo de autômato. |
+| `[12]` a `[16]` | Carregam **exemplos prontos**, embutidos no código, para testar cada parte sem precisar de arquivo. |
+| `[17]` | Mostra o automato 1 e o automato 2 atuais. |
+
+Detalhes que ajudam no uso:
+
+- **Escolha de arquivos pela lista:** nas opções `[11]` e `[5]` → `[2]`, o programa lista os arquivos disponíveis e você escolhe pelo número. A opção `[0]` permite digitar outro caminho.
+  - `[11]` lista os arquivos de autômato em `exemplos/`, `docs/` e na pasta do projeto, onde ficam os arquivos exportados.
+  - `[5]` lista os arquivos de palavras em `exemplos/palavras/` e na pasta do projeto.
+- **Histórico:** o título do `[5]` mostra a origem do autômato e as operações já aplicadas. Exemplo: `AUTOMATO ATUAL - exemplos/exemplo_quadro.txt > [2] AFN-Lambda p/ AFN`.
+- **Tela limpa:** a tela é limpa depois de cada opção escolhida no menu.
+- **Sair do teste pelo terminal:** digite `sair`.
+
+### Exemplo de uso
+
+1. `[11]` → escolha `exemplos/exemplo_quadro.txt` (carrega o autômato).
+2. `[2]` (converte para AFN sem λ).
+3. `[5]` → `[2]` → escolha `exemplos/palavras/palavras_quadro.txt` (testa as palavras).
+4. `[10]` → digite `resultado.txt` (exporta o resultado).
+
+---
+
+## 📄 Formatos de arquivo
+
+### Arquivo de autômato (opção 11)
+
+É o formato do quadro ([foto](docs/formato_entrada_quadro.jpeg) e [transcrição](docs/formato_entrada_quadro.txt)):
+
+```text
+{
+  "automato 1": {
+    "alfabeto": {"a", "b"},
+    "estados": {"Q0", "Q1", "Q2"},
+    "estados-finais": {"Q2"},
+    "estados-iniciais": {"Q0"},
+    "transicoes": [
+      ["Q0", "Q0", "a"],
+      ["Q1", "Q2", "&"]
+    ]
+  },
+  "automato 2": { ... }
+}
+```
+
+- Cada transição é `["origem", "destino", "simbolo"]`.
+- **`&` é a transição vazia (λ).** Por decisão de projeto, `L`, `l` e `lambda` também valem como λ.
+- O `"automato 2"` é opcional.
+- As chaves podem vir em qualquer ordem.
+
+O arquivo do professor pode ter pequenas diferenças de escrita, então a leitura é tolerante:
+- `"automato1"`, `"Autômato 1"`, `"estados finais"` e `"estados_finais"` são aceitos;
+- listas com `{ }` ou `[ ]` são aceitas;
+- `:` faltando e vírgula sobrando são tolerados;
+- nomes sem aspas são aceitos.
+
+O arquivo [`exemplo_variacoes_formato.txt`](exemplos/exemplo_variacoes_formato.txt) junta essas variações.
+
+Se algo estiver errado no arquivo (por exemplo, um estado usado sem ter sido declarado), o programa mostra um `[AVISO]` com o número da linha. Se o arquivo não puder ser lido, os autômatos que já estavam carregados continuam como estavam.
+
+### Arquivo de palavras (opção 5 → 2)
+
+Uma palavra por linha. Use `&` para a palavra vazia. Linhas em branco são ignoradas.
+
+```text
+a
+ab
+&
+```
+
+---
+
+## 👥 Divisão do trabalho
+
+O projeto foi dividido em **4 arquivos `.c` independentes**, um por integrante, todos baseados no mesmo cabeçalho [`include/automato.h`](include/automato.h). Assim, cada um programa no seu arquivo sem gerar conflito de merge e sem esperar o colega.
+
+| Parte | Arquivo | Funcionalidades | Como testar sem depender dos outros |
+| :--- | :--- | :--- | :--- |
+| **Parte 1** ✅ | [`parte1_io_teste.c`](src/parte1_io_teste.c) | Leitura do arquivo de entrada<br>**Item 10:** exportar | `[11]` → escolher um exemplo → `[17]`<br>Exportar: `[13]` → `[10]` → `[11]` no arquivo exportado → tem que ficar igual |
+| **Parte 2** ✅ | [`parte2_afn_lambda.c`](src/parte2_afn_lambda.c) | **Item 1:** múltiplos iniciais → AFN-λ<br>**Item 2:** fecho-λ e AFN-λ → AFN<br>**Item 5:** testar palavras | Item 1: `[14]` → `[1]`<br>Item 2: `[13]` → `[2]`<br>Item 5: `[13]` → `[5]` → `[2]` → `palavras_quadro.txt` |
+| **Parte 3** ⏳ | [`parte3_afd_min.c`](src/parte3_afd_min.c) | **Item 3:** AFN → AFD<br>**Item 4:** minimizar AFD | Item 3: `[15]` (AFN sem λ) → `[3]`<br>Item 4: `[16]` (AFD não mínimo) → `[4]` |
+| **Parte 4** ⏳ | [`parte4_operacoes.c`](src/parte4_operacoes.c) | **Itens 6, 7 e 8:** união, interseção e subtração<br>**Item 9:** complemento | `[12]` (2 AFDs prontos) → `[6]`, `[7]`, `[8]` e `[9]` |
+
+> 💡 **Resultado esperado de cada teste:** está no [`TODO.md`](TODO.md), no bloco `COMO TESTAR SOZINHO` dentro de cada função que falta fazer e nos comentários de cada `carregar_exemplo_...` em [`src/automato_utils.c`](src/automato_utils.c).
+
+> 💡 **Teste que vale para todas as partes:** uma conversão (itens 1 a 4) **nunca** muda as palavras aceitas. Teste as mesmas palavras com `[5]` antes e depois de converter: o resultado tem que ser igual.
+
+> ⚠️ **Regra de ouro:** cada integrante edita **apenas o seu arquivo `src/parteX_....c`**. Mudanças em `automato.h`, `automato_utils.c` ou `main.c`, que são usados por todos, devem ser combinadas com o grupo antes.
+
+> ⚠️ **Memória (pilha):** cada `Automato` ocupa cerca de 138 KB. **Não declare vários `Automato` locais** numa mesma função; use `static Automato x;` dentro da função. As dicas em cada função mostram onde.
+
+---
+
+## 🗂️ Estrutura de pastas
 
 ```text
 Trabalho-LFA/
  ├── include/
  │    └── automato.h               # Struct Automato + protótipos das 10 funcionalidades
  ├── src/
- │    ├── main.c                   # Menu interativo (Opções 1 a 10 + carga rápida de exemplos)
- │    ├── automato_utils.c         # Funções auxiliares PRONTAS (tornar_afd_total, unificar_alfabetos, etc.)
- │    ├── parte1_io_teste.c        # [INTEGRANTE 1] Parser JSON e Exportar AF (10)
- │    ├── parte2_afn_lambda.c      # [INTEGRANTE 2] Múltiplos iniciais (1), AFN-Lambda -> AFN (2) e Testar Palavras (5)
- │    ├── parte3_afd_min.c         # [INTEGRANTE 3] AFN -> AFD (3) e Minimizar AFD (4)
- │    └── parte4_operacoes.c       # [INTEGRANTE 4] União (6), Intersecção (7), Subtração (8) e Complemento (9)
+ │    ├── main.c                   # Menu interativo (opções 1 a 17)
+ │    ├── automato_utils.c         # Funções auxiliares prontas, usadas por todas as partes
+ │    ├── parte1_io_teste.c        # Parte 1: leitura do arquivo e exportação (10)
+ │    ├── parte2_afn_lambda.c      # Parte 2: múltiplos iniciais (1), AFN-λ -> AFN (2) e testar palavras (5)
+ │    ├── parte3_afd_min.c         # Parte 3: AFN -> AFD (3) e minimizar AFD (4)
+ │    └── parte4_operacoes.c       # Parte 4: união (6), interseção (7), subtração (8) e complemento (9)
  ├── exemplos/
  │    ├── exemplo_quadro.txt             # Exemplo exato passado pelo professor no quadro
- │    ├── exemplo_multiplos_iniciais.txt # Exemplo com 2 estados iniciais para testar Parte 2
- │    ├── exemplo_2_afds.txt             # Dois AFDs prontos para testar Parte 4
- │    ├── exemplo_variacoes_formato.txt  # Variações de escrita do formato (testar a tolerância do parser)
- │    └── palavras_teste.txt             # Lista de palavras para testar o Item 5B
- ├── docs/                         # Fotos do quadro com a especificação
+ │    ├── exemplo_multiplos_iniciais.txt # AFN com 2 estados iniciais (Parte 2)
+ │    ├── exemplo_2_afds.txt             # Dois AFDs prontos (Parte 4)
+ │    ├── exemplo_variacoes_formato.txt  # Variações de escrita do formato (testa a tolerância da leitura)
+ │    ├── exemplo_ciclo_lambda.txt       # Ciclo de transições λ (Q0→Q1→Q2→Q0): o fecho-λ não pode travar
+ │    └── palavras/                      # Listas de palavras para a opção 5
+ │         ├── palavras_quadro.txt              # Para exemplo_quadro.txt / opção [13]
+ │         ├── palavras_quadro_formatacao.txt   # Mesmo autômato, com linha em branco, espaços e CRLF
+ │         ├── palavras_multiplos_iniciais.txt  # Para exemplo_multiplos_iniciais.txt / opção [14]
+ │         └── palavras_2_afds.txt              # Para exemplo_2_afds.txt / opção [12]
+ ├── docs/                         # Fotos do quadro e transcrições
+ ├── TODO.md                       # Status, testes e pontos de atenção
  └── Makefile
 ```
 
 ---
 
-## 🧠 Como usar a `struct Automato` e as Funções Auxiliares Prontas
+## 🧠 A `struct Automato` e as funções auxiliares
 
-No arquivo [`include/automato.h`](include/automato.h), todo autômato é representado por:
+Em [`include/automato.h`](include/automato.h), todo autômato é representado assim:
 
 ```c
 typedef struct {
@@ -98,58 +231,50 @@ typedef struct {
 } Automato;
 ```
 
-No arquivo [`src/automato_utils.c`](src/automato_utils.c), **já estão implementadas e prontas para uso por todas as partes** as seguintes funções:
-* `inicializar_automato(&af)` — zera toda a estrutura de um autômato novo.
-* `adicionar_estado(&af, "Q0")` — adiciona um estado (se ainda não existir) e retorna o índice numérico dele (`0`, `1`, ...).
-* `buscar_estado(&af, "Q0")` — retorna o índice numérico do estado ou `-1` se não existir.
-* `adicionar_simbolo(&af, "a")` — adiciona um símbolo ao alfabeto e retorna o índice dele.
-* `adicionar_transicao(&af, "Q0", "Q1", "a")` — cria transição normal ou transição $\lambda$ (se passar `"&"`).
-* `eh_afd(&af)` — verifica se o autômato já é um AFD determinístico válido.
-* `tornar_afd_total(&afd)` — adiciona um estado poço `"Q_ERRO"` caso falte alguma transição (pronto para uso nas **Partes 3 e 4**!).
-* `unificar_alfabetos(&af1, &af2)` — garante que dois autômatos tenham exatamente os mesmos símbolos nos mesmos índices antes do Produto Cartesiano da **Parte 4**.
-* `imprimir_automato_terminal(&af, "TITULO")` — imprime o autômato formatado no terminal para debug.
+Limites: **64 estados** (`MAX_ESTADOS`), **32 símbolos** (`MAX_SIMBOLOS`) e nomes de até **63 caracteres** (`MAX_NOME`).
 
-Dentro de cada arquivo `src/parteX_....c` já deixamos um **passo a passo comentado (`TODO`)** explicando a lógica exata de cada função!
+Funções prontas para todas as partes:
 
----
+**Em [`src/automato_utils.c`](src/automato_utils.c):**
+- `inicializar_automato(&af)` — zera um autômato novo.
+- `adicionar_estado(&af, "Q0")` — adiciona o estado (se ainda não existir) e retorna o índice dele. **Retorna `-1` se passar de 64 estados:** sempre verifique.
+- `buscar_estado(&af, "Q0")` — retorna o índice do estado, ou `-1` se ele não existir.
+- `adicionar_simbolo(&af, "a")` e `buscar_simbolo(&af, "a")` — o mesmo, para o alfabeto.
+- `adicionar_transicao(&af, "Q0", "Q1", "a")` — cria uma transição normal, ou uma transição λ se o símbolo for `"&"`.
+- `contar_estados_iniciais(&af)` e `obter_unico_estado_inicial(&af)` — quantos iniciais existem e o índice do primeiro.
+- `eh_afd(&af)` — retorna 1 se o autômato já é um AFD (1 inicial, sem λ e no máximo 1 destino por símbolo).
+- `tornar_afd_total(&afd)` — completa o AFD com um estado de erro `"Q_ERRO"` quando falta alguma transição (Partes 3 e 4). Veja os pontos de atenção no [`TODO.md`](TODO.md).
+- `unificar_alfabetos(&af1, &af2)` — deixa os dois autômatos com os mesmos símbolos nos mesmos índices, antes do produto cartesiano da Parte 4.
+- `imprimir_automato_terminal(&af, "TITULO")` — mostra o autômato no terminal.
 
-## 🛠️ Como Compilar e Rodar
+**Da Parte 2 ([`src/parte2_afn_lambda.c`](src/parte2_afn_lambda.c)):**
+- `calcular_fecho_lambda(&af, estado, fecho)` — preenche o fecho-λ de um estado.
+- `testar_palavra(&af, "ab")` — retorna 1 se a palavra é aceita. Útil para conferir os resultados das Partes 3 e 4.
 
-Você precisa apenas do `gcc` instalado. Na raiz do projeto, rode:
-
-```bash
-gcc -Wall -Wextra -std=c99 -Iinclude src/*.c -o lfa
-```
-*(Ou simplesmente rode `make` se tiver o Make instalado).*
-
-Para executar:
-```bash
-# No Windows (PowerShell / CMD):
-.\lfa.exe
-
-# No Linux / Git Bash:
-./lfa
-```
+Nas funções que ainda faltam (Partes 3 e 4), há um **passo a passo comentado (`TODO`)** com a lógica de cada uma.
 
 ---
 
-## 🌿 Fluxo no Git para o Grupo
+## 🌿 Fluxo no Git para o grupo
 
-1. **Clonar o repositório:**
+1. **Clonar o repositório** (só na primeira vez):
    ```bash
    git clone https://github.com/HeitorHenriqueZ/Trabalho-LFA.git
    cd Trabalho-LFA
    ```
-2. **Criar a sua branch antes de começar a programar:**
-   * Integrante 1: `git checkout -b feat/parte1-io-export`
-   * Integrante 2: `git checkout -b feat/parte2-lambda-teste`
-   * Integrante 3: `git checkout -b feat/parte3-afd-min`
-   * Integrante 4: `git checkout -b feat/parte4-operacoes`
-3. **Programar apenas no seu arquivo `src/parteX_....c`**, compilar e testar pelo menu.
-4. **Subir as alterações:**
+2. **Atualizar a `main` antes de começar**, para pegar o que os colegas já subiram:
+   ```bash
+   git checkout main
+   git pull
+   ```
+3. **Criar a sua branch:**
+   * Parte 3: `git checkout -b feat/parte3-afd-min`
+   * Parte 4: `git checkout -b feat/parte4-operacoes`
+4. **Programar só no seu arquivo `src/parteX_....c`**, compilar e testar pelo menu.
+5. **Subir as alterações:**
    ```bash
    git add src/parteX_....c
-   git commit -m "Implementa Parte X"
+   git commit -m "Implementar Parte X"
    git push -u origin nome-da-sua-branch
    ```
-5. Abrir um **Pull Request** no GitHub para juntar na `main`.
+6. Abrir um **Pull Request** no GitHub para juntar na `main`.

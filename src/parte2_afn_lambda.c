@@ -11,107 +11,189 @@
 
 #include "automato.h"
 
+/* ============================================================================
+ * [FUNCIONALIDADE 1] AFN COM MULTIPLOS INICIAIS -> AFN-LAMBDA
+ * ============================================================================
+ * Cria um novo estado inicial unico com transicoes lambda para cada um dos
+ * antigos iniciais, que deixam de ser iniciais. A linguagem nao muda: a partir
+ * do novo estado, o automato pode "escolher" (sem ler nada) por qual dos
+ * antigos iniciais comecar.
+ *
+ * Exemplo [14] -> [1]: iniciais {Q0, Q1} viram  Q_INI --&--> Q0  e  Q_INI --&--> Q1. */
 Automato converter_multiplos_iniciais_para_lambda(const Automato *afn) {
-    /* TODO (Parte 2 - Funcionalidade 1):
-     * Converter um AFN que possui mais de 1 estado inicial em um AFN-Lambda
-     * com um unico estado inicial.
-     *
-     * Passo a passo:
-     *   1. Copiar `afn` para um novo `Automato resultado = *afn;`
-     *   2. Verificar quantos estados iniciais existem usando `contar_estados_iniciais(afn)`.
-     *      Se for <= 1, ja possui unico estado inicial -> basta retornar `resultado`.
-     *   3. Se tiver mais de 1 estado inicial:
-     *      - Criar um novo estado (ex: `int novo_ini = adicionar_estado(&resultado, "Q_INI");`).
-     *      - Para cada estado `i` que era inicial (`afn->eh_inicial[i] == 1`):
-     *          * Desmarcar como inicial: `resultado.eh_inicial[i] = 0;`
-     *          * Criar transicao lambda do novo estado para `i`:
-     *            `resultado.transicoes_lambda[novo_ini][i] = 1;`
-     *      - Marcar apenas `novo_ini` como inicial: `resultado.eh_inicial[novo_ini] = 1;`
-     *      - Marcar `resultado.possui_lambda = 1;`
-     *   4. Retornar `resultado`.
-     *
-     * COMO TESTAR SOZINHO: opcao [14] (AFN com 2 iniciais) -> opcao [1].
-     * Esperado: novo estado inicial "Q_INI" com lambda para Q0 e Q1.
-     */
-    printf("[TODO - Parte 2 (Item 1)] Implementar conversao de multiplos iniciais para AFN-Lambda\n");
-    return *afn;
+    static Automato resultado; /* static: cada Automato tem ~138 KB */
+    resultado = *afn;
+
+    if (contar_estados_iniciais(afn) <= 1) {
+        return resultado; /* ja tem um unico estado inicial (ou nenhum) */
+    }
+
+    /* Nome que ainda nao existe no automato: "Q_INI", "Q_INI1", "Q_INI2", ...
+     * (se reaproveitasse um estado ja existente, mudaria a linguagem) */
+    char nome[MAX_NOME];
+    strcpy(nome, "Q_INI");
+    for (int n = 1; buscar_estado(&resultado, nome) != -1; n++) {
+        snprintf(nome, MAX_NOME, "Q_INI%d", n);
+    }
+
+    int novo_ini = adicionar_estado(&resultado, nome);
+    if (novo_ini == -1) {
+        printf("[ERRO] Nao ha espaco para criar o novo estado inicial (limite de %d estados).\n",
+               MAX_ESTADOS);
+        return resultado;
+    }
+
+    for (int i = 0; i < afn->qtd_estados; i++) {
+        if (afn->eh_inicial[i]) {
+            resultado.eh_inicial[i] = 0;
+            resultado.transicoes_lambda[novo_ini][i] = 1;
+        }
+    }
+    resultado.eh_inicial[novo_ini] = 1;
+    resultado.possui_lambda = 1;
+    return resultado;
 }
 
+/* ============================================================================
+ * FECHO-LAMBDA (auxiliar das Funcionalidades 2 e 5)
+ * ============================================================================
+ * fecho[i] = 1 para todo estado `i` alcancavel a partir de `estado_idx` usando
+ * apenas transicoes lambda (incluindo o proprio `estado_idx`).
+ * Busca em profundidade com pilha: cada estado entra na pilha no maximo uma
+ * vez, entao ciclos de lambda (Q1 -&-> Q2 -&-> Q1) nao causam loop infinito.
+ *
+ * Exemplo do quadro [13]: F(Q0) = {Q0}, F(Q1) = {Q1, Q2}, F(Q2) = {Q2}. */
 void calcular_fecho_lambda(const Automato *afn_lambda, int estado_idx, int fecho[MAX_ESTADOS]) {
-    /* TODO (Parte 2 - Auxiliar para Funcionalidades 2 e 5):
-     * Calcular o Fecho-Lambda (E-closure) do estado `estado_idx`.
-     *
-     * Passo a passo (Busca em Largura / Profundidade):
-     *   1. Zerar o vetor `fecho` e marcar `fecho[estado_idx] = 1`
-     *      (pois todo estado alcanca a si mesmo com 0 movimentos lambda).
-     *   2. Enquanto houver mudanca (ou usando uma fila/pilha):
-     *      - Para cada estado `u` com `fecho[u] == 1`:
-     *          * Para cada estado `v` de 0 ate `afn_lambda->qtd_estados - 1`:
-     *              Se `afn_lambda->transicoes_lambda[u][v] == 1` e `fecho[v] == 0`:
-     *                  `fecho[v] = 1;`
-     */
     memset(fecho, 0, sizeof(int) * MAX_ESTADOS);
-    if (estado_idx >= 0 && estado_idx < afn_lambda->qtd_estados) {
-        fecho[estado_idx] = 1;
+    if (estado_idx < 0 || estado_idx >= afn_lambda->qtd_estados) {
+        return;
+    }
+
+    int pilha[MAX_ESTADOS];
+    int topo = 0;
+    fecho[estado_idx] = 1;
+    pilha[topo++] = estado_idx;
+
+    while (topo > 0) {
+        int u = pilha[--topo];
+        for (int v = 0; v < afn_lambda->qtd_estados; v++) {
+            if (afn_lambda->transicoes_lambda[u][v] && !fecho[v]) {
+                fecho[v] = 1;
+                pilha[topo++] = v;
+            }
+        }
     }
 }
 
-Automato converter_afn_lambda_para_afn(const Automato *afn_lambda) {
-    /* TODO (Parte 2 - Funcionalidade 2):
-     * Converter um AFN-Lambda para um AFN sem transicoes vazias.
-     *
-     * Passo a passo:
-     *   1. Se `contar_estados_iniciais(afn_lambda) > 1`, voce pode chamar primeiro
-     *      `converter_multiplos_iniciais_para_lambda(afn_lambda)`.
-     *   2. Criar um novo `Automato afn = *afn_lambda;`
-     *      Zerar `afn.transicoes`, `afn.transicoes_lambda` e `afn.possui_lambda = 0`.
-     *   3. Para cada estado `q` (0 ate `qtd_estados - 1`):
-     *      - Calcular `fecho_q` usando `calcular_fecho_lambda(afn_lambda, q, fecho_q)`.
-     *      - NOVOS ESTADOS FINAIS: Se algum estado `p` dentro de `fecho_q` era final
-     *        em `afn_lambda` (`afn_lambda->eh_final[p] == 1`), entao `q` passa a ser
-     *        final em `afn` (`afn.eh_final[q] = 1`).
-     *      - NOVAS TRANSICOES: Para cada simbolo `s` (0 ate `qtd_simbolos - 1`):
-     *          * Para cada estado `p` no `fecho_q`:
-     *              Para cada estado `r` tal que `afn_lambda->transicoes[p][s][r] == 1`:
-     *                  Calcular o `fecho_r` de `r`, e para todo `dest` em `fecho_r`,
-     *                  marcar `afn.transicoes[q][s][dest] = 1`.
-     *   4. Retornar `afn`.
-     *
-     * COMO TESTAR SOZINHO: opcao [13] (AFN-Lambda do quadro) -> opcao [2].
-     * O resultado esperado esta comentado em `carregar_exemplo_padrao` (automato_utils.c).
-     */
-    printf("[TODO - Parte 2 (Item 2)] Implementar conversao de AFN-Lambda para AFN\n");
-    return *afn_lambda;
+/* Une o fecho-lambda de `estado` dentro do conjunto `conjunto`. */
+static void unir_fecho(const Automato *af, int estado, int conjunto[MAX_ESTADOS]) {
+    int fecho[MAX_ESTADOS];
+    calcular_fecho_lambda(af, estado, fecho);
+    for (int i = 0; i < af->qtd_estados; i++) {
+        if (fecho[i]) conjunto[i] = 1;
+    }
 }
 
+/* ============================================================================
+ * [FUNCIONALIDADE 2] AFN-LAMBDA -> AFN
+ * ============================================================================
+ * Para cada estado q e simbolo s:
+ *   delta'(q, s) = F( delta( F(q), s ) )
+ *   (fecho de q -> le s -> fecho de cada destino)
+ * q passa a ser FINAL se algum estado de F(q) era final.
+ * Os estados e os iniciais continuam os mesmos; as transicoes lambda somem.
+ *
+ * Exemplo [13] -> [2]: finais Q1 e Q2; transicoes Q0-a->Q0, Q0-a->Q1, Q0-a->Q2,
+ * Q0-b->Q0 e Q1-b->Q2. */
+Automato converter_afn_lambda_para_afn(const Automato *afn_lambda) {
+    static Automato afn;
+    static int fechos[MAX_ESTADOS][MAX_ESTADOS]; /* fechos[q] = F(q), calculado uma vez */
+    int n = afn_lambda->qtd_estados;
+
+    for (int q = 0; q < n; q++) {
+        calcular_fecho_lambda(afn_lambda, q, fechos[q]);
+    }
+
+    afn = *afn_lambda;
+    memset(afn.transicoes, 0, sizeof(afn.transicoes));
+    memset(afn.transicoes_lambda, 0, sizeof(afn.transicoes_lambda));
+    afn.possui_lambda = 0;
+
+    for (int q = 0; q < n; q++) {
+        /* Novo final: algum estado do fecho de q era final */
+        for (int p = 0; p < n; p++) {
+            if (fechos[q][p] && afn_lambda->eh_final[p]) {
+                afn.eh_final[q] = 1;
+                break;
+            }
+        }
+
+        /* Novas transicoes */
+        for (int s = 0; s < afn_lambda->qtd_simbolos; s++) {
+            /* destinos = delta(F(q), s) */
+            int destinos[MAX_ESTADOS] = { 0 };
+            for (int p = 0; p < n; p++) {
+                if (!fechos[q][p]) continue;
+                for (int r = 0; r < n; r++) {
+                    if (afn_lambda->transicoes[p][s][r]) destinos[r] = 1;
+                }
+            }
+            /* delta'(q, s) = fecho de cada destino */
+            for (int r = 0; r < n; r++) {
+                if (!destinos[r]) continue;
+                for (int d = 0; d < n; d++) {
+                    if (fechos[r][d]) afn.transicoes[q][s][d] = 1;
+                }
+            }
+        }
+    }
+    return afn;
+}
+
+/* ============================================================================
+ * [FUNCIONALIDADE 5] TESTE DE PALAVRAS
+ * ============================================================================
+ * Simula a palavra acompanhando o CONJUNTO de estados ativos (funciona para
+ * AFD, AFN e AFN-Lambda):
+ *   1. ativos = fecho-lambda dos estados iniciais;
+ *   2. para cada simbolo lido: ativos = fecho-lambda dos destinos;
+ *   3. aceita se, no fim, algum estado ativo for final.
+ * Cada caractere da palavra e um simbolo (como no quadro: "a", "b").
+ * Retorna 1 se ACEITA, 0 se REJEITADA (inclusive se usar simbolo fora do alfabeto). */
 int testar_palavra(const Automato *af, const char *palavra) {
-    /* TODO (Parte 2 - Funcionalidade 5):
-     * Simular a leitura da `palavra` no automato `af` (funciona para AFD, AFN e AFN-Lambda!).
-     *
-     * Passo a passo:
-     *   1. Criar vetor `int ativos[MAX_ESTADOS] = {0};`
-     *      Para cada estado `i` com `af->eh_inicial[i] == 1`:
-     *          Calcular `calcular_fecho_lambda(af, i, fecho)` e unir em `ativos`.
-     *   2. Para cada caractere da `palavra`:
-     *      - Montar string de 1 char `char sim[2] = { palavra[k], '\0' };`
-     *      - Buscar indice `int s = buscar_simbolo(af, sim);`
-     *        Se `s == -1`, retornar 0 (simbolo nao pertence ao alfabeto).
-     *      - Calcular `int proximos[MAX_ESTADOS] = {0};`
-     *        Para cada `u` com `ativos[u] == 1`:
-     *            Para cada `v` com `af->transicoes[u][s][v] == 1`:
-     *                Expandir o `calcular_fecho_lambda(af, v, fecho)` dentro de `proximos`.
-     *      - Copiar `proximos` para `ativos`.
-     *   3. Ao final da palavra, se existir algum `u` com `ativos[u] == 1` e `af->eh_final[u] == 1`,
-     *      retornar 1 (ACEITA); caso contrario, retornar 0 (REJEITA).
-     *   OBS: palavra vazia ("") -> pula o passo 2 e so verifica os ativos iniciais.
-     *   OBS: assume simbolos de 1 caractere (como no quadro: "a", "b").
-     *
-     * COMO TESTAR SOZINHO: opcao [13] -> [5] -> [2] com `exemplos/palavras_teste.txt`.
-     * Esperado: a, ab, aab, bba, abab = ACEITA ; b = REJEITADA.
-     */
-    (void)af;
-    (void)palavra;
-    printf("[TODO - Parte 2 (Item 5)] Implementar simulacao da palavra \"%s\"\n", palavra);
+    int ativos[MAX_ESTADOS] = { 0 };
+
+    for (int i = 0; i < af->qtd_estados; i++) {
+        if (af->eh_inicial[i]) unir_fecho(af, i, ativos);
+    }
+
+    for (size_t k = 0; palavra[k] != '\0'; k++) {
+        char simbolo[2] = { palavra[k], '\0' };
+        int s = buscar_simbolo(af, simbolo);
+        if (s == -1) {
+            return 0; /* simbolo nao pertence ao alfabeto */
+        }
+
+        int proximos[MAX_ESTADOS] = { 0 };
+        int algum_ativo = 0;
+        for (int u = 0; u < af->qtd_estados; u++) {
+            if (!ativos[u]) continue;
+            for (int v = 0; v < af->qtd_estados; v++) {
+                if (af->transicoes[u][s][v] && !proximos[v]) {
+                    unir_fecho(af, v, proximos);
+                    algum_ativo = 1;
+                }
+            }
+        }
+        if (!algum_ativo) {
+            return 0; /* nenhum caminho continua: a palavra ja foi rejeitada */
+        }
+        memcpy(ativos, proximos, sizeof(ativos));
+    }
+
+    for (int u = 0; u < af->qtd_estados; u++) {
+        if (ativos[u] && af->eh_final[u]) return 1;
+    }
     return 0;
 }
 
@@ -119,7 +201,7 @@ void testar_palavras_terminal(const Automato *af) {
     char palavra[MAX_PALAVRA];
     printf("\n--- TESTE DE PALAVRAS POR TERMINAL (digite 'sair' para voltar) ---\n");
     while (1) {
-        printf("Digite uma palavra (ou '&' para vazia): ");
+        printf("Digite uma palavra ('&' = vazia, 'sair' = voltar ao menu): ");
         if (scanf("%255s", palavra) != 1) break;
         if (strcmp(palavra, "sair") == 0) break;
 
@@ -128,11 +210,59 @@ void testar_palavras_terminal(const Automato *af) {
     }
 }
 
+/* [FUNCIONALIDADE 5B] Uma palavra por linha. Uma linha com "&" e a palavra
+ * vazia; linhas em branco sao ignoradas. */
 void testar_palavras_arquivo(const Automato *af, const char *caminho_txt) {
-    /* TODO (Parte 2 - Funcionalidade 5B):
-     * Abrir o arquivo `caminho_txt`, ler uma palavra por linha (removendo \r e \n)
-     * e chamar `testar_palavra(af, linha)` imprimindo o resultado de cada uma.
-     */
-    (void)af;
-    printf("[TODO - Parte 2 (Item 5B)] Implementar teste de palavras via arquivo .txt: %s\n", caminho_txt);
+    FILE *arq = fopen(caminho_txt, "r");
+    if (arq == NULL) {
+        printf("[ERRO] Nao foi possivel abrir o arquivo \"%s\".\n", caminho_txt);
+        return;
+    }
+
+    printf("\n--- TESTE DE PALAVRAS DO ARQUIVO \"%s\" ---\n", caminho_txt);
+
+    char linha[MAX_PALAVRA + 2]; /* palavra + '\n' + '\0' */
+    int num_linha = 0, aceitas = 0, rejeitadas = 0;
+
+    while (fgets(linha, sizeof(linha), arq) != NULL) {
+        num_linha++;
+        size_t tam = strlen(linha);
+
+        /* Linha maior que MAX_PALAVRA: descarta o resto e avisa */
+        if (tam > 0 && linha[tam - 1] != '\n' && !feof(arq)) {
+            int c;
+            while ((c = fgetc(arq)) != '\n' && c != EOF) {
+                /* descarta */
+            }
+            printf("[AVISO] Linha %d tem mais de %d caracteres e foi ignorada.\n",
+                   num_linha, MAX_PALAVRA);
+            continue;
+        }
+
+        /* Remove BOM UTF-8 (Bloco de Notas), espacos e \r \n das pontas */
+        char *palavra = linha;
+        if (num_linha == 1 && (unsigned char)palavra[0] == 0xEF &&
+            (unsigned char)palavra[1] == 0xBB && (unsigned char)palavra[2] == 0xBF) {
+            palavra += 3;
+        }
+        while (*palavra == ' ' || *palavra == '\t') palavra++;
+        tam = strlen(palavra);
+        while (tam > 0 && (palavra[tam - 1] == '\n' || palavra[tam - 1] == '\r' ||
+                           palavra[tam - 1] == ' ' || palavra[tam - 1] == '\t')) {
+            palavra[--tam] = '\0';
+        }
+        if (tam == 0) continue; /* linha em branco */
+
+        int aceita = testar_palavra(af, eh_simbolo_lambda(palavra) ? "" : palavra);
+        printf("  %-20s %s\n", palavra, aceita ? "ACEITA" : "REJEITADA");
+        if (aceita) aceitas++; else rejeitadas++;
+    }
+    fclose(arq);
+
+    if (aceitas + rejeitadas == 0) {
+        printf("Nenhuma palavra encontrada no arquivo.\n");
+    } else {
+        printf("Total: %d palavra(s) - %d aceita(s), %d rejeitada(s).\n",
+               aceitas + rejeitadas, aceitas, rejeitadas);
+    }
 }

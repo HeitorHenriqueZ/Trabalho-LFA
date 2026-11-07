@@ -1,0 +1,7 @@
+&
+a
+b
+ab
+aa
+ba
+abb

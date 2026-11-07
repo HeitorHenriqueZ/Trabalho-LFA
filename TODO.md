@@ -1,125 +1,102 @@
 # TODO — Trabalho de LFA
 
-**Resumo:** das 10 funcionalidades, só o item 10 (exportar) está concluído, junto com o parser do arquivo de entrada (Parte 1). O item 5A está parcial: falta só a simulação da palavra. O projeto compila sem warnings e o menu abre, mas as funções ainda são stubs: imprimem `[TODO]` e devolvem o autômato de entrada sem alteração.
+**Resumo:** das 10 funcionalidades, estão prontos os itens **1, 2, 5 (A e B) e 10**, além da leitura do arquivo de entrada (Partes 1 e 2). Faltam os itens **3 e 4** (Parte 3) e **6, 7, 8 e 9** (Parte 4). Hoje essas funções só imprimem `[TODO]` e devolvem o autômato sem alteração.
+
+Os números entre colchetes, como `[13]`, são opções do menu. Para compilar e usar o programa, veja o [`README.md`](README.md).
 
 ## Status das funcionalidades
 
-| # | Funcionalidade | Status | O que acontece hoje | Onde |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | AFN múltiplos iniciais → AFN-λ | Não feito | Devolve a entrada | [parte2:14](src/parte2_afn_lambda.c#L14) |
-| 2 | AFN-λ → AFN | Não feito | Devolve a entrada, com o λ ainda lá | [parte2:59](src/parte2_afn_lambda.c#L59) |
-| 3 | AFN → AFD | Não feito | Devolve a entrada | [parte3:13](src/parte3_afd_min.c#L13) |
-| 4 | Minimizar AFD | Não feito | Continua com 4 estados (o esperado são 2) | [parte3:62](src/parte3_afd_min.c#L62) |
-| 5A | Teste de palavras (terminal) | **Parcial** | O loop de leitura funciona, mas toda palavra dá `REJEITADA` | [parte2:87](src/parte2_afn_lambda.c#L87) |
-| 5B | Teste de palavras (.txt) | Não feito | Não abre o arquivo | [parte2:131](src/parte2_afn_lambda.c#L131) |
-| 6 | União | Não feito | Devolve o autômato 1 | [parte4:56](src/parte4_operacoes.c#L56) |
-| 7 | Interseção | Não feito | Devolve o autômato 1 | [parte4:65](src/parte4_operacoes.c#L65) |
-| 8 | Subtração | Não feito | Devolve o autômato 1 | [parte4:74](src/parte4_operacoes.c#L74) |
-| 9 | Complemento | Não feito | Devolve o autômato sem inverter os finais | [parte4:83](src/parte4_operacoes.c#L83) |
-| 10 | Exportar AFs | **Feito** | Grava no formato do quadro e o arquivo é lido de volta pela opção 11 | [parte1:536](src/parte1_io_teste.c#L536) |
+| # | Funcionalidade | Status | Onde |
+| :--- | :--- | :--- | :--- |
+| 1 | AFN com múltiplos iniciais → AFN-λ | ✅ Feito | [parte2:23](src/parte2_afn_lambda.c#L23) |
+| 2 | AFN-λ → AFN | ✅ Feito | [parte2:108](src/parte2_afn_lambda.c#L108) |
+| 3 | AFN → AFD | ⏳ A fazer | [parte3:13](src/parte3_afd_min.c#L13) |
+| 4 | Minimizar AFD | ⏳ A fazer | [parte3:62](src/parte3_afd_min.c#L62) |
+| 5A | Testar palavras pelo terminal | ✅ Feito | [parte2:163](src/parte2_afn_lambda.c#L163) |
+| 5B | Testar palavras por arquivo `.txt` | ✅ Feito | [parte2:215](src/parte2_afn_lambda.c#L215) |
+| 6 | União | ⏳ A fazer | [parte4:56](src/parte4_operacoes.c#L56) |
+| 7 | Interseção | ⏳ A fazer | [parte4:65](src/parte4_operacoes.c#L65) |
+| 8 | Subtração | ⏳ A fazer | [parte4:74](src/parte4_operacoes.c#L74) |
+| 9 | Complemento | ⏳ A fazer | [parte4:83](src/parte4_operacoes.c#L83) |
+| 10 | Exportar AFs | ✅ Feito | [parte1:536](src/parte1_io_teste.c#L536) |
+| — | Ler o arquivo de entrada | ✅ Feito | [parte1:430](src/parte1_io_teste.c#L430) |
 
 ---
 
 ## O que falta
 
-Marque `[x]` quando o teste indicado passar. Os números entre colchetes são opções do menu.
+Marque `[x]` quando o teste indicado passar.
 
-### Parte 1 — Entrada e exportação
-
-Arquivo: [`src/parte1_io_teste.c`](src/parte1_io_teste.c)
-
-- [x] **Parser do arquivo de entrada** — `carregar_automatos_arquivo` ([linha 430](src/parte1_io_teste.c#L430))
-  - Não faz parte dos 10 itens, mas sem ele nenhum autômato pode ser carregado de arquivo.
-  - Teste: `[11]` com `exemplos/exemplo_quadro.txt` → `[17]`. Repetir com `exemplos/exemplo_2_afds.txt`, que tem `automato 2`.
-  - O formato oficial é o do quadro ([foto](docs/formato_entrada_quadro.jpeg), [transcrição](docs/formato_entrada_quadro.txt)). O arquivo do professor pode vir com pequenas variações, então o parser deve compará-las ignorando espaço, hífen, underline e maiúsculas, aceitar `{}` ou `[]` e tolerar `:` faltando e vírgula sobrando.
-  - Teste das variações: `[11]` com `exemplos/exemplo_variacoes_formato.txt` → `[17]`. Esperado: automato 1 com q0, q1, q2 e automato 2 com p0, p1.
-- [x] **Item 10: Exportar AFs** — `exportar_automato_arquivo` ([linha 536](src/parte1_io_teste.c#L536))
-  - Teste: `[13]` → `[10]` → `[11]` no arquivo exportado → `[17]`. Tem que ficar igual ao original, inclusive a transição `&`.
-
-### Parte 2 — Lambda e teste de palavras
-
-Arquivo: [`src/parte2_afn_lambda.c`](src/parte2_afn_lambda.c)
-
-- [ ] **Fecho-λ** — `calcular_fecho_lambda` ([linha 40](src/parte2_afn_lambda.c#L40))
-  - Fazer primeiro: os itens 2 e 5 dependem dele.
-  - Atenção: hoje devolve só o próprio estado e **não imprime `[TODO]`**, então a falha passa despercebida.
-  - Teste: F(Q0) = {Q0}, F(Q1) = {Q1, Q2}, F(Q2) = {Q2} no exemplo `[13]`.
-- [ ] **Item 1: AFN múltiplos iniciais → AFN-λ** — `converter_multiplos_iniciais_para_lambda` ([linha 14](src/parte2_afn_lambda.c#L14))
-  - Teste: `[14]` → `[1]`. Esperado: novo estado inicial `Q_INI` com λ para Q0 e Q1, que deixam de ser iniciais.
-- [ ] **Item 2: AFN-λ → AFN** — `converter_afn_lambda_para_afn` ([linha 59](src/parte2_afn_lambda.c#L59))
-  - Teste: `[13]` → `[2]`. Esperado: finais Q1 e Q2; transições Q0-a→Q0, Q0-a→Q1, Q0-a→Q2, Q0-b→Q0 e Q1-b→Q2.
-- [ ] **Item 5A: Testar palavras pelo terminal** — `testar_palavra` ([linha 87](src/parte2_afn_lambda.c#L87))
-  - O loop de leitura já funciona; hoje toda palavra dá `REJEITADA` porque falta a simulação.
-  - Teste: `[13]` → `[5]` → `[1]`. A palavra vazia (`&`) e `abb` devem dar `REJEITADA`.
-- [ ] **Item 5B: Testar palavras por arquivo** — `testar_palavras_arquivo` ([linha 131](src/parte2_afn_lambda.c#L131))
-  - Teste: `[13]` → `[5]` → `[2]` com `exemplos/palavras_teste.txt`. Esperado: a, ab, aab, bba e abab = `ACEITA`; b = `REJEITADA`.
+> 💡 **Teste extra para as Partes 3 e 4:** use a opção `[5]`, que já funciona. Teste as palavras **antes e depois** de converter: uma conversão (itens 3 e 4) nunca muda quais palavras são aceitas.
 
 ### Parte 3 — Determinização e minimização
 
-Arquivo: [`src/parte3_afd_min.c`](src/parte3_afd_min.c)
+Arquivo: [`src/parte3_afd_min.c`](src/parte3_afd_min.c). O passo a passo de cada função está nos comentários dela.
 
 - [ ] **Item 3: AFN → AFD** — `converter_afn_para_afd` ([linha 13](src/parte3_afd_min.c#L13))
-  - Teste: `[15]` → `[3]`. Esperado: 3 estados ({Q0}, {Q0,Q1}, {Q0,Q2}), com só {Q0,Q2} final.
+  - Teste: `[15]` → `[3]`. Esperado: 3 estados ({Q0}, {Q0,Q1} e {Q0,Q2}), só {Q0,Q2} final.
+  - Conferir com palavras: `[15]` → `[5]` → `[2]` → `palavras_quadro.txt` e depois `[15]` → `[3]` → `[5]` → `[2]` → `palavras_quadro.txt`. Os dois devem dar: ab, aab, abab = ACEITA; a, bba, b = REJEITADA (o autômato aceita palavras que terminam em `ab`).
 - [ ] **Item 4: Minimizar AFD** — `minimizar_afd` ([linha 62](src/parte3_afd_min.c#L62))
   - Teste: `[16]` → `[4]`. Esperado: 2 estados, {A,C} inicial e {B} final. D some por ser inalcançável.
+  - Conferir com palavras: `[16]` → `[5]` → `[1]` e `[16]` → `[4]` → `[5]` → `[1]`. Os dois devem aceitar só palavras que terminam em `a` (ex: `a`, `ba` aceitas; `&`, `b`, `ab` rejeitadas).
 
 ### Parte 4 — Operações entre AFDs
 
-Arquivo: [`src/parte4_operacoes.c`](src/parte4_operacoes.c)
-
-Os itens 6, 7 e 8 usam o mesmo produto cartesiano; muda só a regra do estado final. Teste todos carregando `[12]` antes.
+Arquivo: [`src/parte4_operacoes.c`](src/parte4_operacoes.c). Os itens 6, 7 e 8 usam o **mesmo produto cartesiano**; só muda a regra que define os estados finais. O passo a passo está no comentário do começo do arquivo.
 
 - [ ] **Item 6: União** — `uniao_afd` ([linha 56](src/parte4_operacoes.c#L56))
 - [ ] **Item 7: Interseção** — `interseccao_afd` ([linha 65](src/parte4_operacoes.c#L65))
 - [ ] **Item 8: Subtração** — `subtracao_afd` ([linha 74](src/parte4_operacoes.c#L74))
 - [ ] **Item 9: Complemento** — `complemento_afd` ([linha 83](src/parte4_operacoes.c#L83))
 
-| Opção | Estados esperados | Finais esperados |
-| :--- | :--- | :--- |
-| `[6]` União | 3 | (Q1,P0) e (Q0,P1) |
-| `[7]` Interseção | 3 | nenhum |
-| `[8]` Subtração | 3 | só (Q1,P0) |
-| `[9]` Complemento | 2 | só Q0 |
+Teste: carregue `[12]` (automato 1 aceita palavras que terminam em `a`; automato 2, as que terminam em `b`), rode a operação e depois `[5]` → `[2]` → `palavras_2_afds.txt`. Recarregue `[12]` antes de cada operação.
+
+| Opção | Estados | Finais | Palavras aceitas de `palavras_2_afds.txt` |
+| :--- | :--- | :--- | :--- |
+| `[6]` União | 3 | (Q1,P0) e (Q0,P1) | todas menos `&` |
+| `[7]` Interseção | 3 | nenhum | nenhuma |
+| `[8]` Subtração | 3 | só (Q1,P0) | a, aa, ba, aba |
+| `[9]` Complemento | 2 | só Q0 | &, b, ab, bb, bab |
 
 ### Integração final
 
 - [ ] Rodar o fluxo completo a partir de arquivo: `[11]` → `[2]` → `[3]` → `[4]` → `[5]` → `[10]`.
-- [ ] Testar `[6]`, `[7]`, `[8]` e `[9]` com `exemplos/exemplo_2_afds.txt`.
+- [ ] Testar `[6]`, `[7]`, `[8]` e `[9]` carregando `exemplos/exemplo_2_afds.txt` pelo `[11]`.
 - [ ] Compilar sem warnings com `gcc -Wall -Wextra -std=c99 -Iinclude src/*.c -o lfa`.
 - [ ] Confirmar que o código continua em C puro, condição dos +2 pontos.
+- [ ] Revisar o README para a entrega (tirar a parte de divisão de tarefas, se for o caso).
 
 ---
 
-## Bugs no código compartilhado
+## Pontos de atenção no código compartilhado
 
-Estes bugs estão em [`src/automato_utils.c`](src/automato_utils.c) e [`src/main.c`](src/main.c), que não pertencem a nenhuma parte. **O grupo precisa combinar quem corrige.**
+Estes pontos estão em [`src/automato_utils.c`](src/automato_utils.c) e [`src/main.c`](src/main.c), que são usados por todos. **Não são urgentes:** só aparecem em casos raros. Se alguém for mexer, combine antes com o grupo.
 
-- [ ] **Símbolos `l` e `L` viram lambda** — `eh_simbolo_lambda` ([linha 30](src/automato_utils.c#L30))
-  - Um alfabeto com essas letras perde o símbolo, e as transições dele viram λ. No teste por terminal, digitar `l` testa a palavra vazia.
-  - Correção sugerida: reconhecer só `&`, que é o símbolo usado no quadro.
-- [ ] **`Q_ERRO` existente é reaproveitado** — `tornar_afd_total` ([linha 140](src/automato_utils.c#L140))
-  - Se o estado já existir e for final, as transições que faltam caem nele e o autômato aceita palavras indevidas. Acontece, por exemplo, ao recarregar um complemento exportado e operar com um alfabeto maior.
-  - Correção sugerida: usar um nome de estado que ainda não exista no autômato.
-- [ ] **Limite de 64 estados não é sinalizado** — `tornar_afd_total` ([linha 141](src/automato_utils.c#L141))
-  - Sem espaço para o estado de erro, a função devolve o AFD incompleto sem avisar, e a Parte 4 assume que sempre existe destino.
-  - Correção sugerida: avisar o usuário e interromper a operação.
-- [ ] **Nome com 64 caracteres ou mais duplica o estado** — `adicionar_estado` ([linha 16](src/automato_utils.c#L16))
-  - A busca compara o nome inteiro com o nome já truncado, então nunca encontra o estado existente. Pode afetar nomes compostos das Partes 3 e 4.
-  - Correção sugerida: truncar o nome antes de buscar.
-- [ ] **Letra no menu fecha o programa** — `main` ([linha 76](src/main.c#L76))
-  - Quando `scanf` falha, o programa sai sem nenhuma mensagem.
-  - Correção sugerida: limpar a entrada e mostrar o menu de novo.
-- [ ] **Resultado das opções 6 a 9 não vira o autômato atual** — `main` ([linha 132](src/main.c#L132))
-  - `[9]` seguido de `[4]` minimiza o autômato original, não o complemento. Visto na leitura do código, sem execução.
-  - A decidir: atualizar `dados.automato1` nessas opções, como já fazem as opções 1 a 4.
+- **Estado de erro com nome repetido** — `tornar_afd_total` ([linha 140](src/automato_utils.c#L140)). Afeta as Partes 3 e 4.
+  - A função sempre cria o estado com o nome `"Q_ERRO"`. Se o autômato **já tiver** um estado com esse nome (por exemplo, ao recarregar um resultado exportado), ela reaproveita esse estado. Se ele for final, o autômato passa a aceitar palavras que não deveria.
+- **Limite de 64 estados não é avisado** — `tornar_afd_total` ([linha 115](src/automato_utils.c#L115)). Afeta as Partes 3 e 4.
+  - Se o autômato já tiver 64 estados, não há espaço para o estado de erro, e a função devolve o AFD incompleto sem avisar. A Parte 4 assume que todo estado tem transição para todo símbolo.
+  - O produto cartesiano pode passar de 64 estados (ex: 9 × 9 = 81). Sempre verifique se `adicionar_estado` retornou `-1`.
+- **Nomes com 64 caracteres ou mais viram estados duplicados** — `adicionar_estado` ([linha 16](src/automato_utils.c#L16)). Afeta as Partes 3 e 4.
+  - O nome é cortado em 63 caracteres ao ser guardado, mas a busca compara com o nome inteiro, então não encontra o estado já criado. Nomes compostos como `"{Q0,Q1,Q2,...}"` podem chegar nesse tamanho. Use nomes curtos e únicos (ex: `"S0"`, `"S1"`).
+- **Letra no menu fecha o programa** — `main` ([linha 242](src/main.c#L242)).
+  - Se você digitar uma letra em vez do número da opção, o programa fecha sem mensagem.
+- **O resultado das opções 6 a 9 não substitui o automato 1** — `main` ([linha 308](src/main.c#L308)).
+  - Exemplo: `[9]` seguido de `[4]` minimiza o automato 1 original, não o complemento. O título do `[5]` mostra isso (`exemplo pronto [12] > [6] ...`). É assim por escolha do código original; ainda não decidimos se muda.
+
+## Decisões de projeto
+
+- **λ pode ser escrito como `&`, `L`, `l` ou `lambda`** — `eh_simbolo_lambda` ([linha 30](src/automato_utils.c#L30)). O padrão do quadro é `&`, mas as outras formas também são aceitas, caso o arquivo do professor use alguma delas. Por isso, um alfabeto com a letra `l` ou `L` não funciona: ela vira λ. A leitura do arquivo mostra um `[AVISO]` quando isso acontece.
+- **Cada letra da palavra é um símbolo.** No teste de palavras (item 5), símbolos com mais de um caractere (ex: `"a1"`) não são reconhecidos.
 
 ---
 
 ## O que já está pronto
 
 - **Contrato do grupo:** `struct Automato` e protótipos em [`include/automato.h`](include/automato.h).
-- **Funções auxiliares** em [`src/automato_utils.c`](src/automato_utils.c): criação de estados, símbolos e transições, além de `eh_afd`, `tornar_afd_total`, `unificar_alfabetos` e `imprimir_automato_terminal`.
-- **Menu completo** em [`src/main.c`](src/main.c), com as opções 1 a 17 e o encadeamento automático até AFD (`garantir_afd`).
-- **Exemplos embutidos:** opções `[12]` a `[16]`, que permitem testar cada parte sem depender do parser.
-- **Arquivos de exemplo** em [`exemplos/`](exemplos/) e fotos do quadro em [`docs/`](docs/).
-- **Makefile** e instruções de compilação no [`README.md`](README.md).
+- **Funções auxiliares** em [`src/automato_utils.c`](src/automato_utils.c), descritas no README.
+- **Menu** em [`src/main.c`](src/main.c), com as opções 1 a 17, a escolha de arquivos pela lista, a tela limpa a cada opção e o histórico do autômato no `[5]`. As opções 4 e 6 a 9 já convertem o autômato para AFD sozinhas antes de operar (`garantir_afd`).
+- **Parte 1:** leitura do arquivo de entrada, tolerante às variações de escrita, e exportação (item 10).
+- **Parte 2:** fecho-λ e itens 1, 2 e 5.
+- **Exemplos prontos** nas opções `[12]` a `[16]`, para testar cada parte sem arquivo.
+- **Arquivos de exemplo** em [`exemplos/`](exemplos/) (autômatos) e [`exemplos/palavras/`](exemplos/palavras/) (palavras), e fotos do quadro em [`docs/`](docs/).

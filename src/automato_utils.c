@@ -257,7 +257,7 @@ void carregar_exemplo_padrao(ArquivoAutomatos *dados) {
      *   Finais: Q1 e Q2  (Q1 vira final porque Q2 esta no fecho dele)
      *   Transicoes: Q0-a->Q0, Q0-a->Q1, Q0-a->Q2, Q0-b->Q0, Q1-b->Q2
      *
-     * RESULTADO ESPERADO do Item 5 com exemplos/palavras_teste.txt:
+     * RESULTADO ESPERADO do Item 5 com exemplos/palavras/palavras_quadro.txt:
      *   a=ACEITA  ab=ACEITA  aab=ACEITA  bba=ACEITA  b=REJEITADA  abab=ACEITA
      *   (e tambem: ""=REJEITADA, "abb"=REJEITADA) */
     inicializar_automato(&dados->automato1);
