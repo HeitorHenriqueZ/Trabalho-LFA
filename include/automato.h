@@ -76,10 +76,6 @@ int obter_unico_estado_inicial(const Automato *af);
  * no maximo 1 transicao por par estado/simbolo). Retorna 1 se for AFD, 0 se nao. */
 int eh_afd(const Automato *af);
 
-/* Garante que o AFD tenha funcao de transicao total (cria um estado "Q_ERRO"
- * apenas se faltar transicao para algum simbolo). Usado nas Partes 3 e 4! */
-Automato tornar_afd_total(const Automato *afd);
-
 /* Unifica os alfabetos de dois automatos (garante que ambos tenham os mesmos
  * simbolos na mesma ordem de indices antes do Produto Cartesiano da Parte 4) */
 void unificar_alfabetos(Automato *af1, Automato *af2);

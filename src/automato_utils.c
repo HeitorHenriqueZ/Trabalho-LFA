@@ -112,53 +112,6 @@ int eh_afd(const Automato *af) {
     return 1;
 }
 
-Automato tornar_afd_total(const Automato *afd) {
-    Automato total = *afd;
-    int precisa_erro = 0;
-
-    for (int u = 0; u < total.qtd_estados; u++) {
-        for (int s = 0; s < total.qtd_simbolos; s++) {
-            int tem_destino = 0;
-            for (int v = 0; v < total.qtd_estados; v++) {
-                if (total.transicoes[u][s][v]) {
-                    tem_destino = 1;
-                    break;
-                }
-            }
-            if (!tem_destino) {
-                precisa_erro = 1;
-                break;
-            }
-        }
-        if (precisa_erro) break;
-    }
-
-    if (!precisa_erro) {
-        return total;
-    }
-
-    int q_erro = adicionar_estado(&total, "Q_ERRO");
-    if (q_erro == -1) {
-        return total;
-    }
-
-    for (int u = 0; u < total.qtd_estados; u++) {
-        for (int s = 0; s < total.qtd_simbolos; s++) {
-            int tem_destino = 0;
-            for (int v = 0; v < total.qtd_estados; v++) {
-                if (total.transicoes[u][s][v]) {
-                    tem_destino = 1;
-                    break;
-                }
-            }
-            if (!tem_destino) {
-                total.transicoes[u][s][q_erro] = 1;
-            }
-        }
-    }
-    return total;
-}
-
 void unificar_alfabetos(Automato *af1, Automato *af2) {
     /* Garante que af1 e af2 possuam exatamente os mesmos simbolos nos mesmos
      * indices `s`, remapeando a matriz de transicoes de af2 se a ordem mudar. */

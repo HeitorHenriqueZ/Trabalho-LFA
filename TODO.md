@@ -82,7 +82,7 @@ Refaça estes testes depois de qualquer mudança no código. Todos passaram na v
 - **Nomes de estado com mais de 63 caracteres no arquivo de entrada viram estados repetidos** — `adicionar_estado` ([automato_utils.c:16](src/automato_utils.c#L16)).
   - O nome é cortado em 63 caracteres ao ser guardado, mas a busca compara com o nome inteiro, então não encontra o estado já criado. Exemplo testado: um estado de 70 caracteres que aparece em "estados", "estados-iniciais", "estados-finais" e numa transição vira 5 estados.
   - Só acontece com nomes muito longos. As Partes 3 e 4 já evitam o problema nos nomes que elas criam (usam um nome curto quando o nome não cabe).
-- **`tornar_afd_total` não é usada por nenhuma parte** ([automato_utils.c:115](src/automato_utils.c#L115)). Ela reaproveita um estado `Q_ERRO` que já exista e não avisa quando passa de 64 estados. As Partes 3 e 4 não a usam por isso: a minimização e o produto usam um estado de erro implícito, e o complemento cria um estado de erro com nome livre (`Q_ERRO`, `Q_ERRO1`...).
+- **Estado de erro:** as Partes 3 e 4 não completam o AFD com um estado `Q_ERRO` fixo. A minimização e o produto mandam a transição que falta para um estado de erro implícito (que só existe durante o cálculo), e o complemento cria um estado de erro com um nome que ainda não existe (`Q_ERRO`, `Q_ERRO1`...). Assim, um `Q_ERRO` que já exista no autômato (por exemplo, num resultado exportado e recarregado) nunca é reaproveitado por engano.
 
 ## Decisões de projeto
 

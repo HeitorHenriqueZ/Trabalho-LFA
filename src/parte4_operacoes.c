@@ -168,8 +168,9 @@ Automato subtracao_afd(const Automato *afd1, const Automato *afd2) {
  * "travava" passam a ser aceitas. O complemento e em relacao ao alfabeto do
  * automato (palavras com simbolos fora dele continuam rejeitadas).
  *
- * Nao usa `tornar_afd_total` para garantir um nome de estado de erro que ainda
- * nao exista ("Q_ERRO", "Q_ERRO1", ...) e avisar se passar de MAX_ESTADOS.
+ * O estado de erro recebe um nome que ainda nao existe no automato ("Q_ERRO",
+ * "Q_ERRO1", ...) e, se nao houver espaco para ele (MAX_ESTADOS), o
+ * complemento e cancelado com um aviso.
  *
  * Exemplo [12] -> [9]: 2 estados, so Q0 final (aceita o que NAO termina em 'a'). */
 Automato complemento_afd(const Automato *afd) {
