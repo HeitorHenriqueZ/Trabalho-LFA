@@ -89,8 +89,33 @@ static int listar_arquivos(char lista[][TAM_CAMINHO_LISTA], int max, TipoArquivo
     return total;
 }
 
+/* Descarta o resto da linha digitada. Retorna 0 se a entrada acabou (EOF). */
+static int descartar_linha(void) {
+    int c;
+    while ((c = getchar()) != '\n') {
+        if (c == EOF) return 0;
+    }
+    return 1;
+}
+
+/* Le um numero entre `min` e `max`, perguntando de novo se a resposta for
+ * invalida (letra ou numero fora do intervalo). Retorna -1 se a entrada acabar. */
+static int ler_opcao(const char *pergunta, int min, int max) {
+    while (1) {
+        int valor;
+        printf("%s", pergunta);
+        if (scanf("%d", &valor) == 1 && valor >= min && valor <= max) {
+            return valor;
+        }
+        if (!descartar_linha()) return -1;
+        printf("Opcao invalida! Digite um numero de %d a %d.\n", min, max);
+    }
+}
+
 /* Mostra a lista e grava em `caminho` (256 bytes) o arquivo escolhido.
- * Retorna 1 se o usuario escolheu um arquivo, 0 se digitou uma opcao invalida. */
+ * O usuario digita o numero do arquivo ou o caminho de outro arquivo; se a
+ * resposta for invalida, pergunta de novo. Retorna 1 se escolheu um arquivo,
+ * 0 se escolheu voltar ([0]) ou se a entrada acabou. */
 static int escolher_arquivo(char caminho[256], TipoArquivo tipo) {
     static char lista[MAX_ARQUIVOS_LISTA][TAM_CAMINHO_LISTA];
     int qtd = listar_arquivos(lista, MAX_ARQUIVOS_LISTA, tipo);
@@ -105,29 +130,38 @@ static int escolher_arquivo(char caminho[256], TipoArquivo tipo) {
     for (int i = 0; i < qtd; i++) {
         printf(" [%d] %s\n", i + 1, lista[i]);
     }
-    printf(" [0] Digitar o caminho manualmente\n");
-    printf("Escolha o arquivo: ");
+    printf(" [0] Voltar ao menu\n");
 
-    int escolha;
-    if (scanf("%d", &escolha) != 1) {
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF) {
-            /* descarta o que foi digitado */
+    while (1) {
+        char entrada[256];
+        printf("Digite o numero do arquivo (ou o caminho de outro arquivo): ");
+        if (scanf("%255s", entrada) != 1) return 0; /* a entrada acabou */
+        descartar_linha();
+
+        /* Resposta numerica: escolhe da lista */
+        char *fim_numero;
+        long numero = strtol(entrada, &fim_numero, 10);
+        if (fim_numero != entrada && *fim_numero == '\0') {
+            if (numero == 0) return 0;
+            if (numero >= 1 && numero <= qtd) {
+                strcpy(caminho, lista[numero - 1]);
+                printf("Arquivo escolhido: \"%s\"\n", caminho);
+                return 1;
+            }
+            printf("Opcao invalida! Digite um numero de 0 a %d.\n", qtd);
+            continue;
         }
-        printf("Opcao invalida!\n");
-        return 0;
+
+        /* Qualquer outra coisa: e o caminho de um arquivo */
+        FILE *teste = fopen(entrada, "r");
+        if (teste == NULL) {
+            printf("[ERRO] Arquivo \"%s\" nao encontrado. Tente de novo.\n", entrada);
+            continue;
+        }
+        fclose(teste);
+        strcpy(caminho, entrada);
+        return 1;
     }
-    if (escolha == 0) {
-        printf("Digite o caminho do arquivo: ");
-        return scanf("%255s", caminho) == 1;
-    }
-    if (escolha < 1 || escolha > qtd) {
-        printf("Opcao invalida!\n");
-        return 0;
-    }
-    strcpy(caminho, lista[escolha - 1]);
-    printf("Arquivo escolhido: \"%s\"\n", caminho);
-    return 1;
 }
 
 static void limpar_tela(void) {
@@ -149,9 +183,11 @@ static void limpar_tela(void) {
 #define TAM_HISTORICO 512
 static char historico_automato1[TAM_HISTORICO]; /* descreve dados.automato1 */
 static char historico_resultado[TAM_HISTORICO]; /* descreve ultimo_resultado */
+static char origem_dados[TAM_HISTORICO];        /* de onde vieram os automatos 1 e 2 */
 
 /* Novo automato carregado (arquivo ou exemplo): o historico recomeca */
 static void definir_origem(const char *origem) {
+    snprintf(origem_dados, sizeof(origem_dados), "%s", origem);
     snprintf(historico_automato1, sizeof(historico_automato1), "%s", origem);
     strcpy(historico_resultado, historico_automato1);
 }
@@ -187,6 +223,52 @@ static void garantir_afd(const Automato *af, Automato *saida) {
     }
 }
 
+/* ============================================================================
+ * OPCAO 10: EXPORTAR
+ * ============================================================================
+ * Pergunta o que exportar (ultimo resultado, automato 1, automato 2 ou os
+ * dois no mesmo arquivo) e o nome do arquivo. Se o arquivo ja existir, pede
+ * confirmacao antes de sobrescrever. O arquivo pode ser lido de volta pela
+ * opcao 11 (ele aparece na lista se ficar na pasta do projeto). */
+static void opcao_exportar(const ArquivoAutomatos *dados, const Automato *ultimo_resultado) {
+    printf("\n--- EXPORTAR AUTOMATO ---\n");
+    printf(" [1] Ultimo resultado - %s\n", historico_resultado);
+    printf(" [2] Automato 1       - %s\n", historico_automato1);
+    int max = 2;
+    if (dados->tem_automato2) {
+        printf(" [3] Automato 2       - %s\n", origem_dados);
+        printf(" [4] Automato 1 e automato 2 no mesmo arquivo\n");
+        max = 4;
+    }
+    printf(" [0] Voltar ao menu\n");
+
+    int escolha = ler_opcao("O que deseja exportar? ", 0, max);
+    if (escolha <= 0) return;
+
+    char caminho[256];
+    printf("Nome do arquivo (ex: resultado.txt): ");
+    if (scanf("%255s", caminho) != 1) return;
+    descartar_linha();
+
+    FILE *existente = fopen(caminho, "r");
+    if (existente != NULL) {
+        fclose(existente);
+        printf("O arquivo \"%s\" ja existe.\n", caminho);
+        if (ler_opcao("Sobrescrever? [1] Sim  [0] Nao: ", 0, 1) != 1) {
+            printf("Exportacao cancelada.\n");
+            return;
+        }
+    }
+
+    switch (escolha) {
+        case 1: exportar_automato_arquivo(caminho, ultimo_resultado, "automato 1"); break;
+        case 2: exportar_automato_arquivo(caminho, &dados->automato1, "automato 1"); break;
+        /* Sozinho, o automato 2 e salvo como "automato 1" para poder ser carregado */
+        case 3: exportar_automato_arquivo(caminho, &dados->automato2, "automato 1"); break;
+        default: exportar_dois_automatos_arquivo(caminho, &dados->automato1, &dados->automato2); break;
+    }
+}
+
 static void exibir_menu(void) {
     printf("\n==================== MENU - TRABALHO LFA ====================\n");
     printf(" [1]  Converter AFN (multiplos iniciais) p/ AFN-Lambda\n");
@@ -198,7 +280,7 @@ static void exibir_menu(void) {
     printf(" [7]  Realizar Interseccao de AF (AFD - 2)\n");
     printf(" [8]  Realizar Subtracao de AF (AFD - 2)\n");
     printf(" [9]  Realizar Complemento de AF (AFD - 1)\n");
-    printf(" [10] Exportar AF resultante para arquivo\n");
+    printf(" [10] Exportar AF para arquivo\n");
     printf("-------------------------------------------------------------\n");
     printf(" [11] Carregar arquivo de entrada (.txt / .json)\n");
     printf("------------- EXEMPLOS PRONTOS (teste independente) ---------\n");
@@ -240,7 +322,13 @@ int main(int argc, char *argv[]) {
     while (1) {
         exibir_menu();
         if (scanf("%d", &opcao) != 1) {
-            break;
+            if (!descartar_linha()) {
+                printf("\nEncerrando programa...\n"); /* a entrada acabou */
+                break;
+            }
+            limpar_tela();
+            printf("Opcao invalida! Digite o numero de uma opcao do menu.\n");
+            continue;
         }
         if (opcao == 0) {
             printf("Encerrando programa...\n");
@@ -295,19 +383,7 @@ int main(int argc, char *argv[]) {
                 snprintf(titulo, sizeof(titulo), "AUTOMATO ATUAL - %s", historico_resultado);
                 imprimir_automato_terminal(&ultimo_resultado, titulo);
                 /* Pergunta de novo ate o usuario digitar 1, 2 ou 0 */
-                while (1) {
-                    printf("Testar palavras por: [1] Terminal  [2] Arquivo .txt  [0] Voltar: ");
-                    if (scanf("%d", &modo) == 1 && modo >= 0 && modo <= 2) break;
-                    int c;
-                    while ((c = getchar()) != '\n' && c != EOF) {
-                        /* descarta o que foi digitado (ex: uma letra) */
-                    }
-                    if (c == EOF) {
-                        modo = 0; /* a entrada acabou: volta ao menu */
-                        break;
-                    }
-                    printf("Opcao invalida! Digite 1, 2 ou 0.\n");
-                }
+                modo = ler_opcao("Testar palavras por: [1] Terminal  [2] Arquivo .txt  [0] Voltar: ", 0, 2);
                 if (modo == 1) {
                     testar_palavras_terminal(&ultimo_resultado);
                 } else if (modo == 2) {
@@ -362,9 +438,7 @@ int main(int argc, char *argv[]) {
                 break;
 
             case 10:
-                printf("Digite o caminho para exportar (ex: saida_automato.txt): ");
-                scanf("%255s", caminho);
-                exportar_automato_arquivo(caminho, &ultimo_resultado, "automato 1");
+                opcao_exportar(&dados, &ultimo_resultado);
                 break;
 
             case 11:

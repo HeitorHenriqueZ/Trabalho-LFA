@@ -533,14 +533,9 @@ static void escrever_transicao(FILE *arq, int *primeira, const char *origem,
     *primeira = 0;
 }
 
-int exportar_automato_arquivo(const char *caminho, const Automato *af, const char *nome_automato) {
-    FILE *arq = fopen(caminho, "w");
-    if (arq == NULL) {
-        printf("[ERRO] Nao foi possivel criar o arquivo \"%s\".\n", caminho);
-        return 0;
-    }
-
-    fputs("{\n  ", arq);
+/* Escreve o bloco  "nome": { ... }  de um automato (sem quebra de linha no fim) */
+static void escrever_automato(FILE *arq, const Automato *af, const char *nome_automato) {
+    fputs("  ", arq);
     escrever_texto(arq, nome_automato);
     fputs(": {\n", arq);
 
@@ -574,13 +569,47 @@ int exportar_automato_arquivo(const char *caminho, const Automato *af, const cha
         }
     }
     fputs(primeira ? "]\n" : "\n    ]\n", arq);
-    fputs("  }\n}\n", arq);
+    fputs("  }", arq);
+}
 
+/* Fecha o arquivo e confere se tudo foi gravado. Retorna 1 se deu certo. */
+static int fechar_arquivo_exportado(FILE *arq, const char *caminho) {
     int erro = ferror(arq);
     if (fclose(arq) != 0 || erro) {
         printf("[ERRO] Falha ao gravar o arquivo \"%s\".\n", caminho);
         return 0;
     }
+    return 1;
+}
+
+int exportar_automato_arquivo(const char *caminho, const Automato *af, const char *nome_automato) {
+    FILE *arq = fopen(caminho, "w");
+    if (arq == NULL) {
+        printf("[ERRO] Nao foi possivel criar o arquivo \"%s\".\n", caminho);
+        return 0;
+    }
+    fputs("{\n", arq);
+    escrever_automato(arq, af, nome_automato);
+    fputs("\n}\n", arq);
+
+    if (!fechar_arquivo_exportado(arq, caminho)) return 0;
     printf("Automato exportado com sucesso para \"%s\".\n", caminho);
+    return 1;
+}
+
+int exportar_dois_automatos_arquivo(const char *caminho, const Automato *af1, const Automato *af2) {
+    FILE *arq = fopen(caminho, "w");
+    if (arq == NULL) {
+        printf("[ERRO] Nao foi possivel criar o arquivo \"%s\".\n", caminho);
+        return 0;
+    }
+    fputs("{\n", arq);
+    escrever_automato(arq, af1, "automato 1");
+    fputs(",\n", arq);
+    escrever_automato(arq, af2, "automato 2");
+    fputs("\n}\n", arq);
+
+    if (!fechar_arquivo_exportado(arq, caminho)) return 0;
+    printf("Automatos 1 e 2 exportados com sucesso para \"%s\".\n", caminho);
     return 1;
 }

@@ -108,6 +108,11 @@ int carregar_automatos_arquivo(const char *caminho, ArquivoAutomatos *dados);
  * Retorna 1 em caso de sucesso e 0 em caso de erro. */
 int exportar_automato_arquivo(const char *caminho, const Automato *af, const char *nome_automato);
 
+/* [FUNCIONALIDADE 10] Exporta os dois automatos no mesmo arquivo, como
+ * "automato 1" e "automato 2" (o arquivo pode ser lido de volta pela opcao 11).
+ * Retorna 1 em caso de sucesso e 0 em caso de erro. */
+int exportar_dois_automatos_arquivo(const char *caminho, const Automato *af1, const Automato *af2);
+
 /* ============================================================================
  * PARTE 2: MULTIPLOS INICIAIS, FECHO-LAMBDA E TESTE DE PALAVRAS (src/parte2_afn_lambda.c)
  * Responsavel por: Funcionalidade 1, Funcionalidade 2 e Funcionalidade 5
