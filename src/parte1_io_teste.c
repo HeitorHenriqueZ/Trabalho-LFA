@@ -25,8 +25,10 @@
  *
  * O parser e tolerante a pequenas variacoes de escrita:
  *   - chaves comparadas ignorando espaco, hifen, underline, maiusculas e acentos
- *     ("automato 1" / "automato1" / "Autômato 1", "estados-finais" / "estados finais"...);
- *   - listas com `{ }` ou `[ ]`; `:` faltando; virgula sobrando ou faltando;
+ *     ("automato 1" / "automato1" / "Autômato 1", "estados-finais" / "estados finais",
+ *      "estados-iniciais" / "estado-inicial"...);
+ *   - listas com `{ }` (quadro) ou `[ ]` (JSON padrao), ou valor unico sem lista
+ *     (ex: `"estado-inicial": "q0"`); `:` faltando; virgula sobrando ou faltando;
  *   - "automato 2" dentro do mesmo objeto ou num segundo objeto separado;
  *   - nomes sem aspas (ex: {a, b}); arquivo salvo com BOM UTF-8.
  * As chaves de cada automato podem vir em qualquer ordem: o alfabeto e sempre
@@ -323,12 +325,13 @@ static void ler_automato(const ListaTokens *l, int abre, int fecha, Automato *af
     while (i < fecha) {
         const Token *t = &l->v[i];
         if (t->tipo == TK_TEXTO) {
+            Chave c = classificar_chave(t->texto);
             int j = i + 1;
-            if (j < fecha && l->v[j].tipo == TK_DOIS_PONTOS) j++;
+            int tem_dois_pontos = (j < fecha && l->v[j].tipo == TK_DOIS_PONTOS);
+            if (tem_dois_pontos) j++;
             if (j < fecha && l->v[j].tipo == TK_ABRE) {
                 int f = fim_do_grupo(l, j);
                 if (f > fecha) f = fecha;
-                Chave c = classificar_chave(t->texto);
                 if (c == CH_DESCONHECIDA) {
                     aviso("%s: chave desconhecida \"%s\" (linha %d) foi ignorada.", nome_af, t->texto, t->linha);
                 } else if (ini_valor[c] != -1) {
@@ -338,6 +341,23 @@ static void ler_automato(const ListaTokens *l, int abre, int fecha, Automato *af
                     fim_valor[c] = f;
                 }
                 i = f + 1;
+                continue;
+            }
+            /* Valor unico sem colchetes/chaves, ex: "estado-inicial": "q0" */
+            if (j < fecha && l->v[j].tipo == TK_TEXTO &&
+                (j + 1 >= fecha || (l->v[j + 1].tipo != TK_DOIS_PONTOS && l->v[j + 1].tipo != TK_ABRE)) &&
+                ((c != CH_DESCONHECIDA && c != CH_TRANSICOES) || tem_dois_pontos)) {
+                if (c == CH_DESCONHECIDA) {
+                    aviso("%s: chave desconhecida \"%s\" (linha %d) foi ignorada.", nome_af, t->texto, t->linha);
+                } else if (c == CH_TRANSICOES) {
+                    aviso("%s: \"%s\" (linha %d) nao e seguido de uma lista; foi ignorado.", nome_af, t->texto, t->linha);
+                } else if (ini_valor[c] != -1) {
+                    aviso("%s: chave \"%s\" repetida (linha %d); vale a primeira.", nome_af, t->texto, t->linha);
+                } else {
+                    ini_valor[c] = j - 1;
+                    fim_valor[c] = j + 1;
+                }
+                i = j + 1;
                 continue;
             }
             aviso("%s: \"%s\" (linha %d) nao e seguido de uma lista; foi ignorado.", nome_af, t->texto, t->linha);
@@ -508,17 +528,17 @@ static void escrever_texto(FILE *arq, const char *s) {
     fputc('"', arq);
 }
 
-/* Escreve {"Q0", "Q1"} com os estados marcados em `filtro` (NULL = todos) */
+/* Escreve ["Q0", "Q1"] com os estados marcados em `filtro` (NULL = todos) */
 static void escrever_estados(FILE *arq, const Automato *af, const unsigned char *filtro) {
     int primeiro = 1;
-    fputc('{', arq);
+    fputc('[', arq);
     for (int i = 0; i < af->qtd_estados; i++) {
         if (filtro != NULL && !filtro[i]) continue;
         if (!primeiro) fputs(", ", arq);
         escrever_texto(arq, af->estados[i]);
         primeiro = 0;
     }
-    fputc('}', arq);
+    fputc(']', arq);
 }
 
 static void escrever_transicao(FILE *arq, int *primeira, const char *origem,
@@ -539,12 +559,12 @@ static void escrever_automato(FILE *arq, const Automato *af, const char *nome_au
     escrever_texto(arq, nome_automato);
     fputs(": {\n", arq);
 
-    fputs("    \"alfabeto\": {", arq);
+    fputs("    \"alfabeto\": [", arq);
     for (int s = 0; s < af->qtd_simbolos; s++) {
         if (s > 0) fputs(", ", arq);
         escrever_texto(arq, af->alfabeto[s]);
     }
-    fputs("},\n", arq);
+    fputs("],\n", arq);
 
     fputs("    \"estados\": ", arq);
     escrever_estados(arq, af, NULL);

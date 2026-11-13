@@ -286,7 +286,7 @@ void carregar_exemplo_2_afds(ArquivoAutomatos *dados) {
 }
 
 void carregar_exemplo_multiplos_iniciais(ArquivoAutomatos *dados) {
-    /* AFN com 2 estados iniciais (igual a exemplos/exemplo_multiplos_iniciais.txt).
+    /* AFN com 2 estados iniciais (igual a exemplos/exemplo_multiplos_iniciais.json).
      * Para a Parte 2 testar o Item 1 SEM depender do parser da Parte 1.
      *
      * RESULTADO ESPERADO do Item 1: um novo estado inicial (ex: "Q_INI") com

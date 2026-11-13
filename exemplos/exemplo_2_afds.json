@@ -1,9 +1,9 @@
 {
   "automato 1": {
-    "alfabeto": {"a", "b"},
-    "estados": {"Q0", "Q1"},
-    "estados-finais": {"Q1"},
-    "estados-iniciais": {"Q0"},
+    "alfabeto": ["a", "b"],
+    "estados": ["Q0", "Q1"],
+    "estados-finais": ["Q1"],
+    "estados-iniciais": ["Q0"],
     "transicoes": [
       ["Q0", "Q1", "a"],
       ["Q0", "Q0", "b"],
@@ -12,10 +12,10 @@
     ]
   },
   "automato 2": {
-    "alfabeto": {"a", "b"},
-    "estados": {"P0", "P1"},
-    "estados-finais": {"P1"},
-    "estados-iniciais": {"P0"},
+    "alfabeto": ["a", "b"],
+    "estados": ["P0", "P1"],
+    "estados-finais": ["P1"],
+    "estados-iniciais": ["P0"],
     "transicoes": [
       ["P0", "P0", "a"],
       ["P0", "P1", "b"],

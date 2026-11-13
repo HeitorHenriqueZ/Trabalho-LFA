@@ -16,10 +16,10 @@
 },
 {
     "automato2": {
-        "alfabeto": {"a","b"},
-        "estados": {"p0", "p1"},
-        "estados_finais": {"p1"},
-        "estados_iniciais": {"p0"},
+        "alfabeto": ["a","b"],
+        "estados": ["p0", "p1"],
+        "estados_finais": ["p1"],
+        "estado-inicial": "p0",
         "transicoes" [
             ["p0", "p0", "a"],
             ["p0", "p1", "b"],

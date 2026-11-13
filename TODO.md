@@ -18,8 +18,8 @@ Os números entre colchetes, como `[13]`, são opções do menu. Para compilar e
 | 7 | Interseção | ✅ Feito | [parte4:153](src/parte4_operacoes.c#L153) |
 | 8 | Subtração | ✅ Feito | [parte4:157](src/parte4_operacoes.c#L157) |
 | 9 | Complemento | ✅ Feito | [parte4:175](src/parte4_operacoes.c#L175) |
-| 10 | Exportar AFs | ✅ Feito | [parte1:585](src/parte1_io_teste.c#L585) e [menu](src/main.c#L233) |
-| — | Ler o arquivo de entrada | ✅ Feito | [parte1:430](src/parte1_io_teste.c#L430) |
+| 10 | Exportar AFs | ✅ Feito | [parte1:605](src/parte1_io_teste.c#L605) e [menu](src/main.c#L233) |
+| — | Ler o arquivo de entrada | ✅ Feito | [parte1:450](src/parte1_io_teste.c#L450) |
 
 ---
 
@@ -31,13 +31,13 @@ Refaça estes testes depois de qualquer mudança no código. Todos passaram na v
 
 ### Parte 1 — Entrada e exportação
 
-- [x] **Leitura do arquivo:** `[11]` → escolher cada arquivo de `exemplos/` e `docs/formato_entrada_quadro.txt` → `[17]`. Todos carregam; `exemplo_variacoes_formato.txt` sem nenhum `[AVISO]`.
-- [x] **Exportar e recarregar:** `[13]` → `[10]` → `[1]` → `teste.txt` → `[11]` → escolher `teste.txt` → `[17]`. Tem que ficar igual, inclusive a transição `&`.
-- [x] **Exportar os dois:** `[12]` → `[10]` → `[4]` → `dois.txt` → `[11]` → `dois.txt` → `[17]`. Os dois autômatos voltam iguais.
+- [x] **Leitura do arquivo:** `[11]` → escolher cada arquivo de `exemplos/` e `docs/formato_entrada_quadro.txt` → `[17]`. Todos carregam; `exemplo_variacoes_formato.json` sem nenhum `[AVISO]`.
+- [x] **Exportar e recarregar:** `[13]` → `[10]` → `[1]` → `teste.json` → `[11]` → escolher `teste.json` → `[17]`. Tem que ficar igual, inclusive a transição `&`.
+- [x] **Exportar os dois:** `[12]` → `[10]` → `[4]` → `dois.json` → `[11]` → `dois.json` → `[17]`. Os dois autômatos voltam iguais.
 
 ### Parte 2 — Lambda e teste de palavras
 
-- [x] **Fecho-λ:** F(Q0) = {Q0}, F(Q1) = {Q1, Q2}, F(Q2) = {Q2} no exemplo `[13]`. Com `exemplo_ciclo_lambda.txt` → `[2]`, não trava.
+- [x] **Fecho-λ:** F(Q0) = {Q0}, F(Q1) = {Q1, Q2}, F(Q2) = {Q2} no exemplo `[13]`. Com `exemplo_ciclo_lambda.json` → `[2]`, não trava.
 - [x] **Item 1:** `[14]` → `[1]`. Esperado: novo estado inicial `Q_INI` com λ para Q0 e Q1, que deixam de ser iniciais.
 - [x] **Item 2:** `[13]` → `[2]`. Esperado: finais Q1 e Q2; transições Q0-a→Q0, Q0-a→Q1, Q0-a→Q2, Q0-b→Q0 e Q1-b→Q2.
 - [x] **Item 5A:** `[13]` → `[5]` → `[1]`. `a` e `ab` aceitas; `&` e `abb` rejeitadas.
@@ -62,7 +62,7 @@ Refaça estes testes depois de qualquer mudança no código. Todos passaram na v
 ### Integração final
 
 - [x] Fluxo completo a partir de arquivo: `[11]` → `[2]` → `[3]` → `[4]` → `[5]` → `[10]` → `[11]` no arquivo exportado → `[5]`. As palavras dão o mesmo resultado em todos os passos.
-- [x] `[6]`, `[7]`, `[8]` e `[9]` carregando `exemplos/exemplo_2_afds.txt` pelo `[11]`: mesmos resultados da tabela acima.
+- [x] `[6]`, `[7]`, `[8]` e `[9]` carregando `exemplos/exemplo_2_afds.json` pelo `[11]`: mesmos resultados da tabela acima.
 - [x] Compila sem warnings com `gcc -Wall -Wextra -std=c99 -Iinclude src/*.c -o lfa`, e também com `make`.
 - [x] C puro: compila em C99 estrito (`-std=c99 -pedantic-errors`), condição dos +2 pontos.
 - [x] README revisado para a entrega.

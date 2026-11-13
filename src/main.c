@@ -178,7 +178,7 @@ static void limpar_tela(void) {
  * ============================================================================
  * Guarda de onde o automato veio (arquivo ou exemplo pronto) e quais operacoes
  * ja foram aplicadas, para mostrar no titulo da opcao 5. Ex:
- *   "exemplos/exemplo_quadro.txt > [2] AFN-Lambda p/ AFN > [3] AFN p/ AFD" */
+ *   "exemplos/exemplo_quadro.json > [2] AFN-Lambda p/ AFN > [3] AFN p/ AFD" */
 
 #define TAM_HISTORICO 512
 static char historico_automato1[TAM_HISTORICO]; /* descreve dados.automato1 */
@@ -246,7 +246,7 @@ static void opcao_exportar(const ArquivoAutomatos *dados, const Automato *ultimo
     if (escolha <= 0) return;
 
     char caminho[256];
-    printf("Nome do arquivo (ex: resultado.txt): ");
+    printf("Nome do arquivo (ex: resultado.json): ");
     if (scanf("%255s", caminho) != 1) return;
     descartar_linha();
 
@@ -282,7 +282,7 @@ static void exibir_menu(void) {
     printf(" [9]  Realizar Complemento de AF (AFD - 1)\n");
     printf(" [10] Exportar AF para arquivo\n");
     printf("-------------------------------------------------------------\n");
-    printf(" [11] Carregar arquivo de entrada (.txt / .json)\n");
+    printf(" [11] Carregar arquivo de entrada (.json / .txt)\n");
     printf("------------- EXEMPLOS PRONTOS (teste independente) ---------\n");
     printf(" [12] 2 AFDs prontos                  (Parte 4: itens 6 a 9)\n");
     printf(" [13] AFN-Lambda do quadro            (Parte 2: itens 2 e 5)\n");

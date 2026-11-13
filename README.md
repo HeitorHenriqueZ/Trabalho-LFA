@@ -54,7 +54,7 @@ Para executar:
 ./lfa
 ```
 
-Também dá para já abrir com um arquivo carregado: `.\lfa.exe exemplos/exemplo_quadro.txt`.
+Também dá para já abrir com um arquivo carregado: `.\lfa.exe exemplos/exemplo_quadro.json`.
 
 > ⚠️ Use o **gcc**. A lista de arquivos do menu usa `dirent.h`, que não existe no compilador do Visual Studio (MSVC).
 
@@ -88,20 +88,20 @@ Detalhes do uso:
   - `[11]` lista os arquivos de autômato em `exemplos/`, `docs/` e na pasta do projeto (onde ficam os arquivos exportados).
   - `[5]` lista os arquivos de palavras em `exemplos/palavras/` e na pasta do projeto.
 - **Respostas inválidas:** uma letra ou um número fora das opções nunca fecha o programa. No menu principal, aparece "Opção inválida" e o menu volta; nas outras perguntas, o programa pergunta de novo.
-- **Histórico:** o título do `[5]` e o menu do `[10]` mostram a origem do autômato e as operações já aplicadas. Ex: `exemplos/exemplo_quadro.txt > [2] AFN-Lambda p/ AFN > [3] AFN p/ AFD`.
+- **Histórico:** o título do `[5]` e o menu do `[10]` mostram a origem do autômato e as operações já aplicadas. Ex: `exemplos/exemplo_quadro.json > [2] AFN-Lambda p/ AFN > [3] AFN p/ AFD`.
 - **Teste pelo terminal:** digite uma palavra por vez; `&` é a palavra vazia e `sair` volta ao menu.
 - A tela é limpa depois de cada opção escolhida no menu.
 
 ### Exemplos de uso
 
 **Converter e testar** (autômato do quadro):
-1. `[11]` → escolha `exemplos/exemplo_quadro.txt`
+1. `[11]` → escolha `exemplos/exemplo_quadro.json`
 2. `[2]` → `[3]` → `[4]` (AFN-λ → AFN → AFD → AFD mínimo)
 3. `[5]` → `[2]` → escolha `exemplos/palavras/palavras_quadro.txt`. Resultado: a, ab, aab, bba e abab aceitas; b rejeitada (o autômato aceita palavras que terminam em `a` ou em `ab`).
-4. `[10]` → `[1]` → digite `resultado.txt`
+4. `[10]` → `[1]` → digite `resultado.json`
 
 **Operações entre dois AFDs:**
-1. `[11]` → escolha `exemplos/exemplo_2_afds.txt` (automato 1 aceita palavras que terminam em `a`; automato 2, as que terminam em `b`)
+1. `[11]` → escolha `exemplos/exemplo_2_afds.json` (automato 1 aceita palavras que terminam em `a`; automato 2, as que terminam em `b`)
 2. `[6]`, depois `[5]` → `[2]` → `palavras_2_afds.txt`. Repita com `[7]`, `[8]` e `[9]`, sem precisar recarregar.
 
 | Operação | Palavras aceitas de `palavras_2_afds.txt` |
@@ -115,17 +115,17 @@ Detalhes do uso:
 
 ## 📄 Formatos de arquivo
 
-### Arquivo de autômato
+### Arquivo de autômato (`.json` ou `.txt`)
 
-É o formato do quadro ([foto](docs/formato_entrada_quadro.jpeg) e [transcrição](docs/formato_entrada_quadro.txt)):
+Baseado no formato do quadro ([foto](docs/formato_entrada_quadro.jpeg) e [transcrição](docs/formato_entrada_quadro.txt)):
 
-```text
+```json
 {
   "automato 1": {
-    "alfabeto": {"a", "b"},
-    "estados": {"Q0", "Q1", "Q2"},
-    "estados-finais": {"Q2"},
-    "estados-iniciais": {"Q0"},
+    "alfabeto": ["a", "b"],
+    "estados": ["Q0", "Q1", "Q2"],
+    "estados-finais": ["Q2"],
+    "estados-iniciais": ["Q0"],
     "transicoes": [
       ["Q0", "Q0", "a"],
       ["Q1", "Q2", "&"]
@@ -139,17 +139,17 @@ Detalhes do uso:
 - **`&` é a transição vazia (λ).** `L`, `l` e `lambda` também valem como λ.
 - O `"automato 2"` é opcional, e as chaves podem vir em qualquer ordem.
 
-A leitura tolera pequenas diferenças de escrita:
-- `"automato1"`, `"Autômato 1"`, `"estados finais"` e `"estados_finais"` são aceitos;
-- listas com `{ }` ou `[ ]` são aceitas;
+A leitura aceita tanto o formato exato do quadro quanto variações de JSON de outros grupos:
+- `"automato 1"`, `"automato1"`, `"Autômato 1"`, `"estados-finais"`, `"estados finais"`, `"estados_finais"`, `"estados-iniciais"` e `"estado-inicial"` são aceitos;
+- listas com `{ }` (como no quadro) ou `[ ]` (JSON padrão) são aceitas, assim como um valor único sem colchetes (ex: `"estado-inicial": "q0"`);
 - `:` faltando, vírgula sobrando e nomes sem aspas são tolerados;
 - arquivos salvos pelo Bloco de Notas (com BOM ou em Latin-1) são aceitos.
 
 Se algo estiver errado no arquivo, como um estado usado sem ter sido declarado, o programa mostra um `[AVISO]` com o número da linha. Se o arquivo não puder ser lido, os autômatos que já estavam carregados continuam como estavam.
 
-O arquivo exportado pela opção `[10]` usa exatamente esse formato e pode ser carregado de volta pela opção `[11]`.
+O arquivo exportado pela opção `[10]` gera JSON válido e pode ser carregado de volta pela opção `[11]`.
 
-### Arquivo de palavras
+### Arquivo de palavras (`.txt`)
 
 Uma palavra por linha. Use `&` para a palavra vazia. Linhas em branco são ignoradas.
 
@@ -165,12 +165,12 @@ ab
 
 | Arquivo de autômato | O que tem | Palavras para testar |
 | :--- | :--- | :--- |
-| [`exemplo_quadro.txt`](exemplos/exemplo_quadro.txt) | O AFN-λ passado no quadro | [`palavras_quadro.txt`](exemplos/palavras/palavras_quadro.txt) e [`palavras_quadro_formatacao.txt`](exemplos/palavras/palavras_quadro_formatacao.txt) (linha em branco, espaços e quebra de linha do Windows) |
-| [`exemplo_multiplos_iniciais.txt`](exemplos/exemplo_multiplos_iniciais.txt) | AFN com 2 estados iniciais | [`palavras_multiplos_iniciais.txt`](exemplos/palavras/palavras_multiplos_iniciais.txt) |
-| [`exemplo_2_afds.txt`](exemplos/exemplo_2_afds.txt) | Dois AFDs, para as operações 6 a 9 | [`palavras_2_afds.txt`](exemplos/palavras/palavras_2_afds.txt) |
-| [`exemplo_alfabetos_diferentes.txt`](exemplos/exemplo_alfabetos_diferentes.txt) | Dois AFDs com alfabetos diferentes: `a*` (alfabeto `{a}`) e `b*` (alfabeto `{b}`) | — (testar pelo terminal) |
-| [`exemplo_ciclo_lambda.txt`](exemplos/exemplo_ciclo_lambda.txt) | Ciclo de transições λ (Q0→Q1→Q2→Q0) | — (aceita qualquer sequência de `a`) |
-| [`exemplo_variacoes_formato.txt`](exemplos/exemplo_variacoes_formato.txt) | Variações de escrita do formato | — |
+| [`exemplo_quadro.json`](exemplos/exemplo_quadro.json) | O AFN-λ passado no quadro | [`palavras_quadro.txt`](exemplos/palavras/palavras_quadro.txt) e [`palavras_quadro_formatacao.txt`](exemplos/palavras/palavras_quadro_formatacao.txt) (linha em branco, espaços e quebra de linha do Windows) |
+| [`exemplo_multiplos_iniciais.json`](exemplos/exemplo_multiplos_iniciais.json) | AFN com 2 estados iniciais | [`palavras_multiplos_iniciais.txt`](exemplos/palavras/palavras_multiplos_iniciais.txt) |
+| [`exemplo_2_afds.json`](exemplos/exemplo_2_afds.json) | Dois AFDs, para as operações 6 a 9 | [`palavras_2_afds.txt`](exemplos/palavras/palavras_2_afds.txt) |
+| [`exemplo_alfabetos_diferentes.json`](exemplos/exemplo_alfabetos_diferentes.json) | Dois AFDs com alfabetos diferentes: `a*` (alfabeto `{a}`) e `b*` (alfabeto `{b}`) | — (testar pelo terminal) |
+| [`exemplo_ciclo_lambda.json`](exemplos/exemplo_ciclo_lambda.json) | Ciclo de transições λ (Q0→Q1→Q2→Q0) | — (aceita qualquer sequência de `a`) |
+| [`exemplo_variacoes_formato.json`](exemplos/exemplo_variacoes_formato.json) | Variações de escrita do formato (`{}` do quadro, `[]` e `"estado-inicial": "p0"`) | — |
 
 As opções `[12]` a `[16]` carregam exemplos embutidos no código: 2 AFDs, o AFN-λ do quadro, um AFN com 2 iniciais, um AFN sem λ e um AFD não mínimo.
 
